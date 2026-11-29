@@ -5,31 +5,31 @@
 ## 模块
 
 ```
-boot-scaffold/
+matrix-boot/
 ├── matrix-boot-parent           统一父 POM：版本 + 插件基线，外部项目继承它复用
 ├── matrix-boot-dependencies     BOM：全部依赖版本唯一出口
 ├── matrix-boot-common           公共工具（异常/JSON/日期/枚举等）
 ├── matrix-boot-http             纯 Java HTTP 客户端库（okhttp 封装：超时/重试/traceId/签名；无 Spring 依赖）
 └── matrix-boot-starters/        能力积木，按需依赖，自动装配
-    ├── starter-web           Web 基础：traceId / 全局异常 / 访问日志 / Jackson
-    ├── starter-log           日志基线
-    ├── starter-ip            IP 归属地解析
-    ├── starter-data-jpa      数据访问：BaseEntity / 雪花 ID / 乐观锁 / 多数据源 @TargetDataSource
-    ├── starter-liquibase     Liquibase 集成：国产库 Database 派生 / 多数据源按库迁移（可选）
-    ├── starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
-    ├── starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
-    ├── starter-security      认证鉴权：token 会话(Redis) / 身份上下文 / 权限校验
-    ├── starter-cache         Caffeine L1 + Redis L2 两级缓存
-    ├── starter-redis         Redis 客户端封装
-    ├── starter-protection    限流 / 幂等 / 分布式锁
-    ├── starter-job           AbstractJob 定时任务体系（执行日志 / 分布式锁）
-    ├── starter-powerjob      PowerJob 执行器适配
-    ├── starter-crypto        敏感字段加密（AES-256-GCM / SM4）
-    ├── starter-message       短信 + 邮件
-    ├── starter-push          SSE 实时推送
-    ├── starter-ws            WebSocket 双向通道
-    ├── starter-observability Micrometer + Prometheus 埋点
-    └── starter-test          统一测试底座
+    ├── matrix-boot-starter-web           Web 基础：traceId / 全局异常 / 访问日志 / Jackson
+    ├── matrix-boot-starter-log           日志基线
+    ├── matrix-boot-starter-ip            IP 归属地解析
+    ├── matrix-boot-starter-data-jpa      数据访问：BaseEntity / 雪花 ID / 乐观锁 / 多数据源 @TargetDataSource
+    ├── matrix-boot-starter-liquibase     Liquibase 集成：国产库 Database 派生 / 多数据源按库迁移（可选）
+    ├── matrix-boot-starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
+    ├── matrix-boot-starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
+    ├── matrix-boot-starter-security      认证鉴权：token 会话(Redis) / 身份上下文 / 权限校验
+    ├── matrix-boot-starter-security-token token 会话扩展
+    ├── matrix-boot-starter-cache         Caffeine L1 + Redis L2 两级缓存
+    ├── matrix-boot-starter-redis         Redis 客户端封装
+    ├── matrix-boot-starter-protection    限流 / 幂等 / 分布式锁
+    ├── matrix-boot-starter-job           AbstractJob 定时任务体系（执行日志 / 分布式锁）
+    ├── matrix-boot-starter-powerjob      PowerJob 执行器适配
+    ├── matrix-boot-starter-crypto        敏感字段加密（AES-256-GCM / SM4）
+    ├── matrix-boot-starter-message       短信 + 邮件
+    ├── matrix-boot-starter-push          SSE 实时推送
+    ├── matrix-boot-starter-ws            WebSocket 双向通道
+    └── matrix-boot-starter-test          统一测试底座
 ```
 
 ## 项目怎么用
