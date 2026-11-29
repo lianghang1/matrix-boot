@@ -18,7 +18,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 多租户自动装配（opt-in：{@code scaffold.tenant.enabled=true} 才生效）。
+ * 多租户自动装配（opt-in：{@code matrix-boot.tenant.enabled=true} 才生效）。
  *
  * <p>豁免切面恒装配；两条过滤通路按 classpath 条件装配——query 在场装配
  * BS ParamFilter，data-jpa 在场装配 Hibernate Filter 与 findById 兜底切面，
@@ -29,7 +29,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 @AutoConfiguration(afterName = {
         "com.sfi.matrix.boot.starter.data.jpa.config.DataJpaAutoConfiguration",
         "com.sfi.matrix.boot.query.config.QueryAutoConfiguration"})
-@ConditionalOnProperty(name = "scaffold.tenant.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "matrix-boot.tenant.enabled", havingValue = "true")
 @EnableConfigurationProperties(TenantProperties.class)
 public class TenantAutoConfiguration {
 

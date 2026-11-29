@@ -30,7 +30,7 @@ public class SmsAbuseGuard {
     private final Config config;
 
     /**
-     * 防刷阈值集合（{@code scaffold.message.sms-guard}）。
+     * 防刷阈值集合（{@code matrix-boot.message.sms-guard}）。
      *
      * @author lianghang
      */

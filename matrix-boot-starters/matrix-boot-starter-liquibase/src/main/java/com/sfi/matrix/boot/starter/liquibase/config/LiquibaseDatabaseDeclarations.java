@@ -15,8 +15,8 @@ import java.util.Set;
  * 从 Environment 读取数据库类型声明（与 query 通路同一条解析链的私有副本，
  * 避免 liquibase starter 依赖 query/data-jpa starter）：
  * <pre>
- *   数据源块的 db-type（scaffold.datasource.dynamic.datasources.&lt;name&gt;.db-type）
- *     → 全局 scaffold.database.db-type
+ *   数据源块的 db-type（matrix-boot.datasource.dynamic.datasources.&lt;name&gt;.db-type）
+ *     → 全局 matrix-boot.database.db-type
  *     → 不声明（主流库由 Liquibase 官方自识别）
  * </pre>
  * 同时读取数据源块内联的 liquibase 配置（{@code datasources.<name>.liquibase.change-log}）：
@@ -24,8 +24,8 @@ import java.util.Set;
  */
 public final class LiquibaseDatabaseDeclarations {
 
-    private static final String PROP_GLOBAL_TYPE = "scaffold.database.db-type";
-    private static final String PROP_DATASOURCES = "scaffold.datasource.dynamic.datasources";
+    private static final String PROP_GLOBAL_TYPE = "matrix-boot.database.db-type";
+    private static final String PROP_DATASOURCES = "matrix-boot.datasource.dynamic.datasources";
 
     private LiquibaseDatabaseDeclarations() {
     }

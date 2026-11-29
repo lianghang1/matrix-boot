@@ -1,4 +1,4 @@
-# boot-scaffold
+# matrix-boot
 
 内部 Spring Boot 脚手架（JDK 1.8 / Spring Boot 2.7.18）。框架仓库只产 jar，不含启动类；宿主由各项目仓库自行组装。
 
@@ -61,12 +61,12 @@ matrix-boot/
 
 ```yaml
 # 单库：一行声明
-scaffold:
+matrix-boot:
   database:
     db-type: KINGBASE
 
 # 多库：全局兜底 + 异构库内联（一个数据源一个块说清所有事）
-scaffold:
+matrix-boot:
   database:
     db-type: MYSQL
   datasource:
@@ -87,7 +87,7 @@ scaffold:
 单库用官方 `spring.liquibase.*`（starter 零介入）；多库内联到数据源块，配了 `change-log` 的库才建 `SpringLiquibase`：
 
 ```yaml
-scaffold:
+matrix-boot:
   datasource:
     dynamic:
       datasources:
@@ -104,14 +104,14 @@ scaffold:
 
 ### 多租户（opt-in）
 
-字段隔离：业务表含 `tenant_id` 列。`scaffold.tenant.enabled: true` 后三条通路自动过滤；租户来源 = 登录身份的 `tenantId`（登录时业务写入 `SessionInfo`，null = 平台身份全放行）：
+字段隔离：业务表含 `tenant_id` 列。`matrix-boot.tenant.enabled: true` 后三条通路自动过滤；租户来源 = 登录身份的 `tenantId`（登录时业务写入 `SessionInfo`，null = 平台身份全放行）：
 
 | 位置 | 写什么 |
 |---|---|
 | 实体 | `@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")`，白名单式一行声明 |
 | 计划类 | `tenantId` 字段（有则自动注入等值条件，前端传参被固定值覆盖不可篡改） |
 | job / MQ | `TenantScope.execute(tenantId, runnable)`（try/finally 恢复现场，防线程池泄漏串号） |
-| 跨租户场景 | `@TenantIgnore`（方法 / 计划类）或 `scaffold.tenant.ignore-tables` 配置 |
+| 跨租户场景 | `@TenantIgnore`（方法 / 计划类）或 `matrix-boot.tenant.ignore-tables` 配置 |
 
 边界（必须知道）：
 

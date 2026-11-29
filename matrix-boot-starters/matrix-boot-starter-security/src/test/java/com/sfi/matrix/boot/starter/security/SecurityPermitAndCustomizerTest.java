@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author lianghang
  */
 @SpringBootTest(classes = SecurityPermitAndCustomizerTest.App.class, webEnvironment = SpringBootTest.WebEnvironment.MOCK,
-        properties = "scaffold.security.permit-urls=/public/**")
+        properties = "matrix-boot.security.permit-urls=/public/**")
 @AutoConfigureMockMvc
 class SecurityPermitAndCustomizerTest {
 

@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 动态数据源自动装配器，默认关闭，{@code scaffold.datasource.dynamic.enabled=true} 才生效。
+ * 动态数据源自动装配器，默认关闭，{@code matrix-boot.datasource.dynamic.enabled=true} 才生效。
  *
  * <p>启用后整体接管数据源：本装配注册在 {@link DataSourceAutoConfiguration} 之前，
  * 动态路由数据源一旦存在，Boot 按默认 {@code spring.datasource.*} 建库的逻辑自动退避。
@@ -30,11 +30,11 @@ import java.util.Map;
  */
 @Configuration(proxyBeanMethods = false)
 @AutoConfigureBefore(DataSourceAutoConfiguration.class)
-@ConditionalOnProperty(prefix = "scaffold.datasource.dynamic", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "matrix-boot.datasource.dynamic", name = "enabled", havingValue = "true")
 public class DynamicDataSourceAutoConfiguration {
 
     @Bean
-    @ConfigurationProperties(prefix = "scaffold.datasource.dynamic")
+    @ConfigurationProperties(prefix = "matrix-boot.datasource.dynamic")
     public DynamicDataSourceProperties dynamicDataSourceProperties() {
         return new DynamicDataSourceProperties();
     }
@@ -45,7 +45,7 @@ public class DynamicDataSourceAutoConfiguration {
         Map<String, DynamicDataSourceProperties.Conf> confs = properties.getDatasources();
         if (confs.isEmpty()) {
             throw new IllegalStateException(
-                    "已启用 scaffold.datasource.dynamic 但未配置任何数据源（scaffold.datasource.dynamic.datasources）");
+                    "已启用 matrix-boot.datasource.dynamic 但未配置任何数据源（matrix-boot.datasource.dynamic.datasources）");
         }
         String primary = properties.getPrimary();
         if (!confs.containsKey(primary)) {

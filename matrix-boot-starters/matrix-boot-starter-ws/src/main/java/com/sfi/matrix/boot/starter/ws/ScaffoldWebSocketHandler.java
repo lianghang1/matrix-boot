@@ -23,7 +23,7 @@ public class ScaffoldWebSocketHandler extends TextWebSocketHandler {
     private static final Logger log = LoggerFactory.getLogger(ScaffoldWebSocketHandler.class);
 
     /** 握手后写入会话属性的账户键 */
-    public static final String ATTR_ACCOUNT_ID = "scaffold.accountId";
+    public static final String ATTR_ACCOUNT_ID = "matrix-boot.accountId";
 
     private final WsSessionRegistry registry;
     private final List<WsMessageListener> listeners;

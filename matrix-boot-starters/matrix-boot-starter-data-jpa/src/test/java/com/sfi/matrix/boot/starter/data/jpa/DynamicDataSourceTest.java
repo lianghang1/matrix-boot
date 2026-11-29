@@ -31,12 +31,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * @author lianghang
  */
 @SpringBootTest(classes = DynamicDataSourceTest.TestApp.class, properties = {
-        "scaffold.datasource.dynamic.enabled=true",
-        "scaffold.datasource.dynamic.primary=master",
-        "scaffold.datasource.dynamic.datasources.master.url=" + DynamicDataSourceTest.MASTER_URL,
-        "scaffold.datasource.dynamic.datasources.master.driver-class-name=org.h2.Driver",
-        "scaffold.datasource.dynamic.datasources.slave.url=" + DynamicDataSourceTest.SLAVE_URL,
-        "scaffold.datasource.dynamic.datasources.slave.driver-class-name=org.h2.Driver",
+        "matrix-boot.datasource.dynamic.enabled=true",
+        "matrix-boot.datasource.dynamic.primary=master",
+        "matrix-boot.datasource.dynamic.datasources.master.url=" + DynamicDataSourceTest.MASTER_URL,
+        "matrix-boot.datasource.dynamic.datasources.master.driver-class-name=org.h2.Driver",
+        "matrix-boot.datasource.dynamic.datasources.slave.url=" + DynamicDataSourceTest.SLAVE_URL,
+        "matrix-boot.datasource.dynamic.datasources.slave.driver-class-name=org.h2.Driver",
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 class DynamicDataSourceTest {

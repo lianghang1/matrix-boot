@@ -27,9 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
-        "scaffold.query.max-rows=3",
-        "scaffold.query.max-page-size=2",
-        "scaffold.query.slow-sql-millis=0"
+        "matrix-boot.query.max-rows=3",
+        "matrix-boot.query.max-page-size=2",
+        "matrix-boot.query.slow-sql-millis=0"
 })
 class QueryGuardTest {
 

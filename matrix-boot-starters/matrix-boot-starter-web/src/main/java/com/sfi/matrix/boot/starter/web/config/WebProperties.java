@@ -6,14 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * starter-web 配置属性，绑定前缀 {@code scaffold.web}。
+ * starter-web 配置属性，绑定前缀 {@code matrix-boot.web}。
  *
  * <p>仅承载行为开关与白名单类配置：访问日志开关、XSS 过滤开关与排除路径、
  * CORS 白名单。CORS 刻意设计为默认关闭——未显式配置来源即不放开跨域。</p>
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.web")
+@ConfigurationProperties(prefix = "matrix-boot.web")
 public class WebProperties {
 
     private Cors cors = new Cors();

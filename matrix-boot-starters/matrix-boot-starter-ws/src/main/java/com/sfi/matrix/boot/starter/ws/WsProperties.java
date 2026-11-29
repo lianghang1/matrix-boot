@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.starter.ws;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * WebSocket 配置项（前缀 {@code scaffold.ws}）。
+ * WebSocket 配置项（前缀 {@code matrix-boot.ws}）。
  *
  * <p>默认关闭：SSE 覆盖绝大多数推送场景，需要双向通信（聊天、协同编辑）
  * 时再显式开启；开启后与 SSE 共用同一套 {@link com.sfi.matrix.boot.starter.push.PushService}
@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.ws")
+@ConfigurationProperties(prefix = "matrix-boot.ws")
 public class WsProperties {
 
     /** starter 开关（默认关闭） */

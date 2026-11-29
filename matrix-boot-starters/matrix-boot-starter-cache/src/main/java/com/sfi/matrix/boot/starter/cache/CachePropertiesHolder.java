@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.starter.cache;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 缓存配置属性，绑定前缀 {@code scaffold.cache}。
+ * 缓存配置属性，绑定前缀 {@code matrix-boot.cache}。
  *
  * <p>控制两级缓存的形态与各层容量、时效：{@code type} 决定缓存实现
  * （默认 {@code two-level} 为 Caffeine + Redis，{@code redis} 为纯 Redis），
@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.cache")
+@ConfigurationProperties(prefix = "matrix-boot.cache")
 public class CachePropertiesHolder {
 
     /** 缓存形态：two-level（默认）= Caffeine + Redis；redis = 纯 Redis。 */

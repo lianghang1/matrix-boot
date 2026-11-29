@@ -24,13 +24,13 @@ import java.util.concurrent.TimeUnit;
  * 推送自动装配入口：SSE 注册表 + 通道 + 可选 Redis 多实例转发 + 心跳定时器。
  *
  * <p>单实例（默认）：PushService 直接本机投递；多实例
- * （{@code scaffold.push.multi-instance=true}）：Redis pub/sub 扇出。
+ * （{@code matrix-boot.push.multi-instance=true}）：Redis pub/sub 扇出。
  * 心跳定时器随容器关闭而停止。</p>
  *
  * @author lianghang
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "scaffold.push", name = "enabled",
+@ConditionalOnProperty(prefix = "matrix-boot.push", name = "enabled",
         havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(PushProperties.class)
 public class PushAutoConfiguration {

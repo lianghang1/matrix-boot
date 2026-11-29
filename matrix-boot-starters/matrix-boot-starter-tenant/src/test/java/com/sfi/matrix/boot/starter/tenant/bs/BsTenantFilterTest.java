@@ -25,8 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author lianghang
  */
 @SpringBootTest(classes = BsTenantFilterTest.TestApp.class, properties = {
-        "scaffold.tenant.enabled=true",
-        "scaffold.tenant.ignore-tables[0]=TBL_TENANT_IGNORE"})
+        "matrix-boot.tenant.enabled=true",
+        "matrix-boot.tenant.ignore-tables[0]=TBL_TENANT_IGNORE"})
 class BsTenantFilterTest {
 
     @Autowired
@@ -85,7 +85,7 @@ class BsTenantFilterTest {
     @Test
     void ignoreTablesConfigShouldBypassInjection() {
         login("t1");
-        // 计划类主表命中 scaffold.tenant.ignore-tables：不注入
+        // 计划类主表命中 matrix-boot.tenant.ignore-tables：不注入
         assertThat(mapSearcher.search(IgnoredDictPlan.class, new HashMap<>()).getTotalCount().longValue()).isEqualTo(2);
     }
 

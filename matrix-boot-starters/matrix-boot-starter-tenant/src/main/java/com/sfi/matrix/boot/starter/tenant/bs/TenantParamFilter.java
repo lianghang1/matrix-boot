@@ -20,7 +20,7 @@ import java.util.Set;
  *
  * <p><b>放行条件</b>：平台身份（登录身份无 tenantId）、{@code @TenantIgnore} 方法豁免
  * 标记期间、计划类标注 {@code @TenantIgnore}、计划类主表命中
- * {@code scaffold.tenant.ignore-tables} 豁免名单、计划类无 {@code tenantId} 字段
+ * {@code matrix-boot.tenant.ignore-tables} 豁免名单、计划类无 {@code tenantId} 字段
  * （非租户表）。</p>
  *
  * <p>注入为固定条件：外部传入的同名参数（含运算符变体）被覆盖，前端无法篡改租户视角。

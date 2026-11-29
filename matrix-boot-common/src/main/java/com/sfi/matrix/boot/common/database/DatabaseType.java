@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.common.database;
 
 /**
- * 数据库类型枚举：本系统连接的数据库是什么，由用户一处声明（{@code scaffold.database.db-type}，
+ * 数据库类型枚举：本系统连接的数据库是什么，由用户一处声明（{@code matrix-boot.database.db-type}，
  * 多库时声明在各数据源块的 {@code db-type}），各 SQL 通路自行派生方言，禁止各通路各配一种方言。
  *
  * <p>国产库无法从 JDBC URL 可靠推断（Spring Boot 2.7 DatabaseDriver 不含国产库），

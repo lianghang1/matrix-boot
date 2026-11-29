@@ -110,7 +110,7 @@ public class WebAutoConfiguration {
 
     /** XSS 过滤：参数与 body 尖括号转义，紧跟 TraceIdFilter 之后。 */
     @Bean
-    @ConditionalOnProperty(prefix = "scaffold.web.xss", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "matrix-boot.web.xss", name = "enabled", havingValue = "true", matchIfMissing = true)
     public FilterRegistrationBean<XssFilter> xssFilterRegistration(WebProperties properties) {
         FilterRegistrationBean<XssFilter> registration =
                 new FilterRegistrationBean<>(new XssFilter(properties.getXss().getExcludeUrls()));
@@ -126,7 +126,7 @@ public class WebAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "scaffold.web", name = "access-log-enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "matrix-boot.web", name = "access-log-enabled", havingValue = "true", matchIfMissing = true)
     public AccessLogAspect accessLogAspect(ObjectMapper objectMapper) {
         return new AccessLogAspect(objectMapper);
     }
@@ -155,7 +155,7 @@ public class WebAutoConfiguration {
      * 需要事务的在子任务上单独标注；{@code Future.get} 必须设超时。</p>
      */
     @Bean(name = "scaffoldBizExecutor")
-    @ConditionalOnProperty(prefix = "scaffold.executor.biz", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "matrix-boot.executor.biz", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(name = "scaffoldBizExecutor")
     public ThreadPoolTaskExecutor scaffoldBizExecutor(BizExecutorProperties executorProperties) {
         BizExecutorProperties.Biz biz = executorProperties.getBiz();

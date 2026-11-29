@@ -58,7 +58,7 @@ class TenantAutoConfigurationTest {
 
     @Test
     void enabledShouldAssembleIgnoreAspectAndBsFilter() {
-        runner.withPropertyValues("scaffold.tenant.enabled=true").run(context -> {
+        runner.withPropertyValues("matrix-boot.tenant.enabled=true").run(context -> {
             assertThat(context).hasSingleBean(TenantIgnoreAspect.class);
             // 测试 classpath 有 bean-searcher（经 query optional 依赖）→ BS 过滤器装配
             assertThat(context).hasSingleBean(TenantParamFilter.class);
@@ -72,9 +72,9 @@ class TenantAutoConfigurationTest {
     @Test
     void ignoreTablesShouldBindFromConfiguration() {
         runner.withPropertyValues(
-                        "scaffold.tenant.enabled=true",
-                        "scaffold.tenant.ignore-tables[0]=t_dict",
-                        "scaffold.tenant.ignore-tables[1]=t_config")
+                        "matrix-boot.tenant.enabled=true",
+                        "matrix-boot.tenant.ignore-tables[0]=t_dict",
+                        "matrix-boot.tenant.ignore-tables[1]=t_config")
                 .run(context -> {
                     TenantProperties properties = context.getBean(TenantProperties.class);
                     assertThat(properties.isEnabled()).isTrue();

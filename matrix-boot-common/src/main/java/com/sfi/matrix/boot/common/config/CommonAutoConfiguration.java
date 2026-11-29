@@ -38,16 +38,16 @@ public class CommonAutoConfiguration {
     public ApplicationListener<ApplicationReadyEvent> scaffoldStartupReport() {
         return event -> {
             Environment env = event.getApplicationContext().getEnvironment();
-            Logger log = LoggerFactory.getLogger("scaffold.startup");
+            Logger log = LoggerFactory.getLogger("matrix-boot.startup");
             log.info("[scaffold] 应用就绪 —— app={}, profiles={}",
                     env.getProperty("spring.application.name", "unnamed"),
                     Arrays.toString(env.getActiveProfiles()));
-            reportIfPresent(log, env, "scaffold.security.mode", "安全模式");
-            reportIfPresent(log, env, "scaffold.crypto.type", "字段加密");
-            reportIfPresent(log, env, "scaffold.job.engine", "调度引擎");
-            reportIfPresent(log, env, "scaffold.push.enabled", "SSE 推送");
-            reportIfPresent(log, env, "scaffold.ws.enabled", "WebSocket");
-            reportIfPresent(log, env, "scaffold.data.worker-id", "雪花 worker-id");
+            reportIfPresent(log, env, "matrix-boot.security.mode", "安全模式");
+            reportIfPresent(log, env, "matrix-boot.crypto.type", "字段加密");
+            reportIfPresent(log, env, "matrix-boot.job.engine", "调度引擎");
+            reportIfPresent(log, env, "matrix-boot.push.enabled", "SSE 推送");
+            reportIfPresent(log, env, "matrix-boot.ws.enabled", "WebSocket");
+            reportIfPresent(log, env, "matrix-boot.data.worker-id", "雪花 worker-id");
             log.info("[scaffold] 配置项总表见 README");
         };
     }

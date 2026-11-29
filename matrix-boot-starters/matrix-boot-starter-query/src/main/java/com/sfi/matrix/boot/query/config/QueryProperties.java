@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.query")
+@ConfigurationProperties(prefix = "matrix-boot.query")
 public class QueryProperties {
 
     /**

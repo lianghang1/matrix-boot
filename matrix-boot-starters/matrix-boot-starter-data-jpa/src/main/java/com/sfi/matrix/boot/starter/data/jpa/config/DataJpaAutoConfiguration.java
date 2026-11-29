@@ -36,7 +36,7 @@ import java.util.Optional;
 public class DataJpaAutoConfiguration {
 
     @Bean
-    @ConfigurationProperties(prefix = "scaffold.data")
+    @ConfigurationProperties(prefix = "matrix-boot.data")
     public SnowflakeProperties snowflakeProperties() {
         return new SnowflakeProperties();
     }
@@ -80,10 +80,10 @@ public class DataJpaAutoConfiguration {
     /**
      * 数据变更留痕监听器：注册 Hibernate POST_COMMIT 事件组，
      * 对 {@code @DataChange} 实体在事务提交后发布变更事件。
-     * {@code scaffold.data.data-change-enabled=false} 可整体关闭。
+     * {@code matrix-boot.data.data-change-enabled=false} 可整体关闭。
      */
     @Bean
-    @ConditionalOnProperty(prefix = "scaffold.data", name = "data-change-enabled",
+    @ConditionalOnProperty(prefix = "matrix-boot.data", name = "data-change-enabled",
             havingValue = "true", matchIfMissing = true)
     public DataChangeEventListener dataChangeEventListener(EntityManagerFactory entityManagerFactory) {
         return new DataChangeEventListener(entityManagerFactory);
@@ -91,7 +91,7 @@ public class DataJpaAutoConfiguration {
 
     /**
      * Hibernate dialect 派生：用户未显式配置 platform 时，按统一声明
-     * （{@code scaffold.database.db-type} / 数据源块内 {@code db-type}）派生注入。
+     * （{@code matrix-boot.database.db-type} / 数据源块内 {@code db-type}）派生注入。
      */
     @Bean
     public static HibernateDialectPostProcessor hibernateDialectPostProcessor() {

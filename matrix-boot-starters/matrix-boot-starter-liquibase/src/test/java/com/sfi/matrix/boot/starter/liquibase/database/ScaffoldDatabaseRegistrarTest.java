@@ -32,7 +32,7 @@ class ScaffoldDatabaseRegistrarTest {
         assertThat(registeredClasses()).doesNotContain(KingbaseDatabase.class.getName());
 
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         ScaffoldDatabaseRegistrar.registerForDeclarations(env);
 
         assertThat(registeredClasses()).contains(KingbaseDatabase.class.getName());
@@ -42,8 +42,8 @@ class ScaffoldDatabaseRegistrarTest {
     @Test
     void registersGaussAndOceanBaseFromDataSourceBlocks() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.datasource.dynamic.datasources.og.db-type", "GAUSS");
-        env.setProperty("scaffold.datasource.dynamic.datasources.ob.db-type", "OCEANBASE");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.og.db-type", "GAUSS");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.ob.db-type", "OCEANBASE");
         ScaffoldDatabaseRegistrar.registerForDeclarations(env);
 
         assertThat(registeredClasses())
@@ -53,7 +53,7 @@ class ScaffoldDatabaseRegistrarTest {
     @Test
     void registerOnceIsIdempotent() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         ScaffoldDatabaseRegistrar.registerForDeclarations(env);
         ScaffoldDatabaseRegistrar.registerForDeclarations(env);
 
@@ -75,7 +75,7 @@ class ScaffoldDatabaseRegistrarTest {
     @Test
     void damengWithoutExtensionOnlyWarns() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", DatabaseType.DAMENG.name());
+        env.setProperty("matrix-boot.database.db-type", DatabaseType.DAMENG.name());
         assertThatCode(() -> ScaffoldDatabaseRegistrar.registerForDeclarations(env)).doesNotThrowAnyException();
         assertThat(registeredClasses()).doesNotContain(KingbaseDatabase.class.getName());
     }

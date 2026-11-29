@@ -17,7 +17,7 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 import java.util.List;
 
 /**
- * WebSocket 自动装配入口（{@code scaffold.ws.enabled=true} 时生效）。
+ * WebSocket 自动装配入口（{@code matrix-boot.ws.enabled=true} 时生效）。
  *
  * <p>装配内容：会话注册表 + 主处理器 + 握手拦截器 + WsPushChannel 挂入
  * 推送体系；上下行协议与 SSE 信封一致（PushMessage JSON 文本）。
@@ -27,7 +27,7 @@ import java.util.List;
  * @author lianghang
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "scaffold.ws", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "matrix-boot.ws", name = "enabled", havingValue = "true")
 @EnableConfigurationProperties(WsProperties.class)
 public class WsAutoConfiguration {
 

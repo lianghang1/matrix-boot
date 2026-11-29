@@ -26,7 +26,7 @@ public final class DataCipherHolder {
         DataCipher c = cipher;
         if (c == null) {
             throw new IllegalStateException(
-                    "DataCipher 未安装：请引入 matrix-boot-starter-crypto 并配置 scaffold.crypto.key（密码学密钥走环境变量，勿硬编码）");
+                    "DataCipher 未安装：请引入 matrix-boot-starter-crypto 并配置 matrix-boot.crypto.key（密码学密钥走环境变量，勿硬编码）");
         }
         return c;
     }

@@ -50,7 +50,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
     @Test
     void changelogWithoutRoutingDataSourceFailsFast() {
         runner.withPropertyValues(
-                        "scaffold.datasource.dynamic.datasources.cemetery.liquibase.change-log=" + CL_CEMETERY)
+                        "matrix-boot.datasource.dynamic.datasources.cemetery.liquibase.change-log=" + CL_CEMETERY)
                 .run(context -> {
                     assertThat(context).hasFailed();
                     Throwable root = NestedExceptionUtils.getMostSpecificCause(context.getStartupFailure());
@@ -103,10 +103,10 @@ class ScaffoldLiquibaseAutoConfigurationTest {
     @Test
     void declarationsFollowOverrideChain() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "MYSQL");
-        env.setProperty("scaffold.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
-        env.setProperty("scaffold.datasource.dynamic.datasources.cemetery.liquibase.change-log", CL_CEMETERY);
-        env.setProperty("scaffold.datasource.dynamic.datasources.master.url", "jdbc:mysql://db");
+        env.setProperty("matrix-boot.database.db-type", "MYSQL");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.cemetery.liquibase.change-log", CL_CEMETERY);
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.master.url", "jdbc:mysql://db");
 
         assertThat(LiquibaseDatabaseDeclarations.globalType(env)).isEqualTo(DatabaseType.MYSQL);
         assertThat(LiquibaseDatabaseDeclarations.dataSourceTypes(env)).containsEntry("cemetery", DatabaseType.KINGBASE);
@@ -118,8 +118,8 @@ class ScaffoldLiquibaseAutoConfigurationTest {
     @Test
     void changelogOnlyForBlocksThatDeclareIt() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.datasource.dynamic.datasources.master.liquibase.change-log", CL_MASTER);
-        env.setProperty("scaffold.datasource.dynamic.datasources.reader.liquibase.change-log", CL_CEMETERY);
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.master.liquibase.change-log", CL_MASTER);
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.reader.liquibase.change-log", CL_CEMETERY);
 
         assertThat(LiquibaseDatabaseDeclarations.changelogs(env))
                 .containsOnlyKeys("master", "reader");
@@ -139,8 +139,8 @@ class ScaffoldLiquibaseAutoConfigurationTest {
         officialRunner
                 .withBean("routingDataSource", AbstractRoutingDataSource.class, () -> fixedRouting(master, cemetery))
                 .withPropertyValues(
-                        "scaffold.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml",
-                        "scaffold.datasource.dynamic.datasources.cemetery.liquibase.change-log=classpath:db/test/cemetery.xml")
+                        "matrix-boot.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml",
+                        "matrix-boot.datasource.dynamic.datasources.cemetery.liquibase.change-log=classpath:db/test/cemetery.xml")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     // runner 以 SpringLiquibase 子类注册，官方 @ConditionalOnMissingBean 退让，
@@ -161,7 +161,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
                 .withBean("routingDataSource", AbstractRoutingDataSource.class, () -> fixedRouting(master, null))
                 .withBean("entityManagerFactory", TestEntityManagerFactoryBean.class)
                 .withPropertyValues(
-                        "scaffold.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml")
+                        "matrix-boot.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context.getBeanFactory()
@@ -184,7 +184,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
                 })
                 .withBean("entityManagerFactory", TestEntityManagerFactoryBean.class)
                 .withPropertyValues(
-                        "scaffold.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml")
+                        "matrix-boot.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).doesNotHaveBean("scaffoldLiquibaseRunner");

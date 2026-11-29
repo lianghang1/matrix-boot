@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 加密自动装配器，按 {@code scaffold.crypto.type} 装配 {@code DataCipher} 并安装到 Holder。
+ * 加密自动装配器，按 {@code matrix-boot.crypto.type} 装配 {@code DataCipher} 并安装到 Holder。
  *
  * <p>Holder 静态持有的实例供 JPA {@code AttributeConverter} 等非 Spring Bean 场景读取，
  * 因此装配时必须显式安装，而不能只注册 Bean。密钥缺失时启动即失败——敏感字段加密
@@ -41,7 +41,7 @@ public class CryptoAutoConfiguration {
     public DataCipher dataCipher(CryptoPropertiesHolder properties) {
         if (StringUtils.isBlank(properties.getKey())) {
             throw new IllegalStateException(
-                    "scaffold.crypto.key 未配置：敏感字段加密需要密钥，请通过环境变量注入（参考 .env.example）");
+                    "matrix-boot.crypto.key 未配置：敏感字段加密需要密钥，请通过环境变量注入（参考 .env.example）");
         }
         if (DEV_DEFAULT_KEY.equals(properties.getKey())) {
             log.warn("[crypto] 正在使用开发默认密钥，密文不具备保密性——生产/信创环境必须设置 SCAFFOLD_CRYPTO_KEY 环境变量");

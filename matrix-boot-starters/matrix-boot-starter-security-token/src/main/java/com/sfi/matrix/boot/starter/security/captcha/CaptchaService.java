@@ -22,7 +22,7 @@ import java.util.UUID;
  * <p>生成时随机 captchaId 对应图片 base64，Redis 存的是**算式本身**（不是答案），
  * 校验时由 {@link MathGenerator} 解析算式求值比对——用户输入任意非数字一律拒绝。
  * 取后即删（一次性），过期/不存在/不匹配一律拒绝。
- * 触发策略由 {@code scaffold.security.captcha.mode} 控制：
+ * 触发策略由 {@code matrix-boot.security.captcha.mode} 控制：
  * off（不启用）/ always（每次都要）/ after_fail（连续失败 failThreshold 次后强制）。</p>
  *
  * @author lianghang

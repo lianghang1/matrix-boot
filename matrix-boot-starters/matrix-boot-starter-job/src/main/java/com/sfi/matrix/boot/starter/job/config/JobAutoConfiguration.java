@@ -17,14 +17,14 @@ import org.springframework.scheduling.TaskScheduler;
 
 /**
  * 计划任务自动装配（极简引擎）。
- * 接入 PowerJob 时：server 不引本 starter 的注册逻辑（scaffold.job.engine=none），
+ * 接入 PowerJob 时：server 不引本 starter 的注册逻辑（matrix-boot.job.engine=none），
  * 由 PowerJob 适配模块接管调度，AbstractJob 子类零改动。
  */
 @Configuration
 @EnableConfigurationProperties(JobAutoConfiguration.JobProperties.class)
 public class JobAutoConfiguration {
 
-    @ConfigurationProperties(prefix = "scaffold.job")
+    @ConfigurationProperties(prefix = "matrix-boot.job")
     public static class JobProperties {
 
         /** simple = 本注册器；none = 接入外部调度平台 */

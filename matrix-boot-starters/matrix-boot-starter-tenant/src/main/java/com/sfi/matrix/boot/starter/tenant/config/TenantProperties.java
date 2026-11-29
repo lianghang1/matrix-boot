@@ -6,14 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 多租户配置项（{@code scaffold.tenant.*}）。
+ * 多租户配置项（{@code matrix-boot.tenant.*}）。
  *
  * <p>opt-in 语义：{@code enabled} 默认 false，未开启时本 starter 不装配任何过滤组件，
  * 三条通路行为与现状完全一致。</p>
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.tenant")
+@ConfigurationProperties(prefix = "matrix-boot.tenant")
 public class TenantProperties {
 
     /** 总开关：默认关闭，开启后按登录身份 tenantId 自动注入过滤条件 */

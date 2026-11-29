@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
  * <p>回退链：外部配置（{@link JobConfigProvider}，如 sys_job 表）&gt; 代码注解默认值；
  * 无提供方（server-lite 零依赖形态）自动回退纯代码驱动。</p>
  *
- * <p>接入 PowerJob 时 {@code scaffold.job.engine=none}，注册源替换为 PowerJob
+ * <p>接入 PowerJob 时 {@code matrix-boot.job.engine=none}，注册源替换为 PowerJob
  * Server 配置，业务任务类零改动。</p>
  *
  * @author lianghang
@@ -144,10 +144,10 @@ public class JobRegistrar implements SmartInitializingSingleton {
         return list;
     }
 
-    /** 解析任务参数：scaffold.job.jobs.<jobKey>.params（未配置返回空 Map） */
+    /** 解析任务参数：matrix-boot.job.jobs.<jobKey>.params（未配置返回空 Map） */
     private Map<String, String> resolveParams(String jobKey) {
         return Binder.get(environment)
-                .bind("scaffold.job.jobs." + jobKey + ".params", Bindable.mapOf(String.class, String.class))
+                .bind("matrix-boot.job.jobs." + jobKey + ".params", Bindable.mapOf(String.class, String.class))
                 .orElse(java.util.Collections.emptyMap());
     }
 
@@ -195,7 +195,7 @@ public class JobRegistrar implements SmartInitializingSingleton {
         }
     }
 
-    /** 显式线程池：默认 4 线程，任务多时经 scaffold.job.pool-size 调整 */
+    /** 显式线程池：默认 4 线程，任务多时经 matrix-boot.job.pool-size 调整 */
     public static ThreadPoolTaskScheduler buildScheduler(int poolSize) {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(poolSize);

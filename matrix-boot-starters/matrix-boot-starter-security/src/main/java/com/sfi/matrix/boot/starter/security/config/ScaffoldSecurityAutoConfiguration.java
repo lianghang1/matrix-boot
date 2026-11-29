@@ -29,7 +29,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * 安全边界自动装配：单条 SecurityFilterChain。
  *
  * <p>放行清单只认两类来源（意图跟代码走）：① {@code @Anonymous} 注解接口，
- * ② yml {@code scaffold.security.permit-urls} 兜底代码外路径；随后依次应用
+ * ② yml {@code matrix-boot.security.permit-urls} 兜底代码外路径；随后依次应用
  * {@link ScaffoldSecurityCustomizer} 扩展点（认证组件与项目规则在此挂载），
  * 最后 {@code anyRequest().authenticated()} 兜底——框架只管边界，默认全关。</p>
  *
@@ -108,7 +108,7 @@ public class ScaffoldSecurityAutoConfiguration {
      * <p>{@link UrlPermissionProvider} 缺席时传 null，非严格模式下退化为「只认证不授权」，
      * 保证无菜单体系的项目仍可用。业务实现该 Bean 即接管 URL→权限映射。</p>
      *
-     * <p>{@code scaffold.security.url-permission-strict=true} 时，未命中任何规则的 URL
+     * <p>{@code matrix-boot.security.url-permission-strict=true} 时，未命中任何规则的 URL
      * 直接 403；{@code permit-urls} 与 {@code @Anonymous} 始终短路放行。</p>
      */
     @Bean

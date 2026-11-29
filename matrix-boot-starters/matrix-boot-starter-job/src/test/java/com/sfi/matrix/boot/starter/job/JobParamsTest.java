@@ -57,10 +57,10 @@ class JobParamsTest {
     @Test
     void shouldResolveParamsFromEnvironment() {
         MockEnvironment environment = new MockEnvironment()
-                .withProperty("scaffold.job.jobs.param-demo.params.retainDays", "30")
-                .withProperty("scaffold.job.jobs.param-demo.params.scene", "sms");
+                .withProperty("matrix-boot.job.jobs.param-demo.params.retainDays", "30")
+                .withProperty("matrix-boot.job.jobs.param-demo.params.scene", "sms");
         Map<String, String> params = org.springframework.boot.context.properties.bind.Binder.get(environment)
-                .bind("scaffold.job.jobs.param-demo.params",
+                .bind("matrix-boot.job.jobs.param-demo.params",
                         org.springframework.boot.context.properties.bind.Bindable.mapOf(String.class, String.class))
                 .orElse(java.util.Collections.emptyMap());
 

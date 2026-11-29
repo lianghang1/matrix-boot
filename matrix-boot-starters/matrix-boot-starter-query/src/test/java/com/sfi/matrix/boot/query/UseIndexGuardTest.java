@@ -27,7 +27,7 @@ class UseIndexGuardTest {
     @Test
     void forceIndexRejectedOnDameng() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "DAMENG");
+        env.setProperty("matrix-boot.database.db-type", "DAMENG");
         com.sfi.matrix.boot.query.config.DatabaseTypes.configure(env);
         assertThatThrownBy(() -> resolver.resolve(MainIndexPlan.class))
                 .isInstanceOf(IllegalStateException.class)
@@ -38,7 +38,7 @@ class UseIndexGuardTest {
     @Test
     void joinForceIndexRejectedOnKingbase() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         com.sfi.matrix.boot.query.config.DatabaseTypes.configure(env);
         assertThatThrownBy(() -> resolver.resolve(JoinIndexPlan.class))
                 .isInstanceOf(IllegalStateException.class)
@@ -54,7 +54,7 @@ class UseIndexGuardTest {
     @Test
     void noIndexPlanFineOnDameng() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "DAMENG");
+        env.setProperty("matrix-boot.database.db-type", "DAMENG");
         com.sfi.matrix.boot.query.config.DatabaseTypes.configure(env);
         assertThat(resolver.resolve(NoIndexPlan.class)).isNotNull();
     }

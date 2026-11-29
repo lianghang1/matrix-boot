@@ -19,7 +19,7 @@ class HibernateDialectPostProcessorTest {
     void explicitPlatformAlwaysWins() {
         MockEnvironment env = new MockEnvironment();
         env.setProperty("spring.jpa.database-platform", "org.hibernate.dialect.Oracle12cDialect");
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         HibernateDialectPostProcessor.applyDialect(env);
         assertThat(env.getProperty(DIALECT_KEY)).isNull();
     }
@@ -34,7 +34,7 @@ class HibernateDialectPostProcessorTest {
     @Test
     void mainStreamDbNotInjected() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "MYSQL");
+        env.setProperty("matrix-boot.database.db-type", "MYSQL");
         HibernateDialectPostProcessor.applyDialect(env);
         assertThat(env.getProperty(DIALECT_KEY)).isNull();
     }
@@ -42,7 +42,7 @@ class HibernateDialectPostProcessorTest {
     @Test
     void kingbaseDerivesPostgreSQL10Dialect() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         HibernateDialectPostProcessor.applyDialect(env);
         assertThat(env.getProperty(DIALECT_KEY)).isEqualTo("org.hibernate.dialect.PostgreSQL10Dialect");
     }
@@ -50,9 +50,9 @@ class HibernateDialectPostProcessorTest {
     @Test
     void primaryDataSourceDbTypeWinsForJpa() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.datasource.dynamic.primary", "cemetery");
-        env.setProperty("scaffold.datasource.dynamic.datasources.master.db-type", "MYSQL");
-        env.setProperty("scaffold.datasource.dynamic.datasources.cemetery.db-type", "GAUSS");
+        env.setProperty("matrix-boot.datasource.dynamic.primary", "cemetery");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.master.db-type", "MYSQL");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.cemetery.db-type", "GAUSS");
         HibernateDialectPostProcessor.applyDialect(env);
         assertThat(env.getProperty(DIALECT_KEY)).isEqualTo("org.hibernate.dialect.PostgreSQL10Dialect");
     }
@@ -60,7 +60,7 @@ class HibernateDialectPostProcessorTest {
     @Test
     void damengSkippedWhenCommunityDialectMissing() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "DAMENG");
+        env.setProperty("matrix-boot.database.db-type", "DAMENG");
         HibernateDialectPostProcessor.applyDialect(env);
         // 测试 classpath 无达梦方言 jar：告警跳过，不注入
         assertThat(env.getProperty(DIALECT_KEY)).isNull();
@@ -70,7 +70,7 @@ class HibernateDialectPostProcessorTest {
     void explicitHibernateDialectKeyAlsoWins() {
         MockEnvironment env = new MockEnvironment();
         env.setProperty(DIALECT_KEY, "org.hibernate.dialect.MySQL57Dialect");
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         HibernateDialectPostProcessor.applyDialect(env);
         assertThat(env.getProperty(DIALECT_KEY)).isEqualTo("org.hibernate.dialect.MySQL57Dialect");
     }

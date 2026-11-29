@@ -3,11 +3,11 @@ package com.sfi.matrix.boot.starter.security.token.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * token 认证组件配置项，前缀 {@code scaffold.security.token}。
+ * token 认证组件配置项，前缀 {@code matrix-boot.security.token}。
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.security.token")
+@ConfigurationProperties(prefix = "matrix-boot.security.token")
 public class TokenProperties {
 
     /** 会话 TTL（秒），默认 7 天 */

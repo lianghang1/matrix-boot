@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
  * 雪花 ID 生成器，产出 64 位全局唯一、趋势递增的 Long 主键。
  *
  * <p>位分配为 1 符号位 + 41 时间戳 + 5 机房 + 5 机器 + 12 序列；节点标识来自
- * 配置 {@code scaffold.data.worker-id / scaffold.data.datacenter-id}，多实例
+ * 配置 {@code matrix-boot.data.worker-id / matrix-boot.data.datacenter-id}，多实例
  * 部署时各节点取值必须不同，否则会生成重复 ID。</p>
  *
  * <p>对时钟回拨的处理：回拨不超过 5ms 时自旋等待追平，超过则直接抛异常拒绝
@@ -36,8 +36,8 @@ public class Snowflake {
     private long sequence = 0L;
     private long lastTimestamp = -1L;
 
-    public Snowflake(@Value("${scaffold.data.worker-id:1}") long workerId,
-                     @Value("${scaffold.data.datacenter-id:1}") long datacenterId) {
+    public Snowflake(@Value("${matrix-boot.data.worker-id:1}") long workerId,
+                     @Value("${matrix-boot.data.datacenter-id:1}") long datacenterId) {
         long maxWorkerId = (1L << WORKER_ID_BITS) - 1;
         long maxDatacenterId = (1L << DATACENTER_ID_BITS) - 1;
         if (workerId < 0 || workerId > maxWorkerId || datacenterId < 0 || datacenterId > maxDatacenterId) {

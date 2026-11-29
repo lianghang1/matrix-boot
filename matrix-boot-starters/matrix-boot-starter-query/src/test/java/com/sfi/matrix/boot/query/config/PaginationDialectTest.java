@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * {@link PaginationDialect} 两组分页片段 + {@link DatabaseTypes} 解析链测试。
  *
- * <p>解析链：数据源块内 db-type → 全局 scaffold.database.db-type → MYSQL（未声明维持现状）。</p>
+ * <p>解析链：数据源块内 db-type → 全局 matrix-boot.database.db-type → MYSQL（未声明维持现状）。</p>
  *
  * @author lianghang
  */
@@ -60,7 +60,7 @@ class PaginationDialectTest {
     @Test
     void globalDeclaration() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.database.db-type", "KINGBASE");
         DatabaseTypes.configure(env);
         assertThat(DatabaseTypes.resolve(null)).isEqualTo(DatabaseType.KINGBASE);
         // 具名未覆盖的数据源回落全局
@@ -71,9 +71,9 @@ class PaginationDialectTest {
     @Test
     void perDataSourceDeclaration() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.database.db-type", "MYSQL");
-        env.setProperty("scaffold.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
-        env.setProperty("scaffold.datasource.dynamic.datasources.archive.db-type", "DAMENG");
+        env.setProperty("matrix-boot.database.db-type", "MYSQL");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.archive.db-type", "DAMENG");
         DatabaseTypes.configure(env);
         assertThat(DatabaseTypes.resolve("cemetery")).isEqualTo(DatabaseType.KINGBASE);
         assertThat(DatabaseTypes.resolve("archive")).isEqualTo(DatabaseType.DAMENG);
@@ -86,8 +86,8 @@ class PaginationDialectTest {
     @Test
     void primaryDataSourceDeclarationWinsForDefault() {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.datasource.dynamic.primary", "cemetery");
-        env.setProperty("scaffold.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
+        env.setProperty("matrix-boot.datasource.dynamic.primary", "cemetery");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.cemetery.db-type", "KINGBASE");
         DatabaseTypes.configure(env);
         assertThat(DatabaseTypes.resolve(null)).isEqualTo(DatabaseType.KINGBASE);
     }
@@ -96,7 +96,7 @@ class PaginationDialectTest {
     void declaredOnlyWhenExplicit() {
         // dynamic 有数据源连接但没声明 db-type：不算声明
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("scaffold.datasource.dynamic.datasources.master.url", "jdbc:mysql://localhost/db");
+        env.setProperty("matrix-boot.datasource.dynamic.datasources.master.url", "jdbc:mysql://localhost/db");
         assertThat(DatabaseTypes.declaredInEnvironment(env)).isFalse();
         assertThat(DatabaseTypes.dataSourceTypes(env)).isEmpty();
     }

@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.starter.web.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 线程池配置属性，绑定前缀 {@code scaffold.executor}。
+ * 线程池配置属性，绑定前缀 {@code matrix-boot.executor}。
  *
  * <p>两组池，均可按需覆盖：</p>
  * <ul>
@@ -18,7 +18,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.executor")
+@ConfigurationProperties(prefix = "matrix-boot.executor")
 public class BizExecutorProperties {
 
     /** 业务并行池配置。 */

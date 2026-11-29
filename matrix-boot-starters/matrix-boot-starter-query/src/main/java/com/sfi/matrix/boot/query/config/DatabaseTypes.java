@@ -15,8 +15,8 @@ import java.util.Map;
 /**
  * 数据库类型解析器（query 通路）。
  *
- * <p>启动期从 Environment 收集 db-type 声明（全局 {@code scaffold.database.db-type} +
- * 各数据源块内联 {@code scaffold.datasource.dynamic.datasources.<name>.db-type}），
+ * <p>启动期从 Environment 收集 db-type 声明（全局 {@code matrix-boot.database.db-type} +
+ * 各数据源块内联 {@code matrix-boot.datasource.dynamic.datasources.<name>.db-type}），
  * 运行期供 doNativeQuery 分页与 @TableX.useIndex 校验按数据源解析类型。</p>
  *
  * <p>解析规则（与 data-jpa / Bean Searcher 通路一致）：
@@ -36,7 +36,7 @@ public final class DatabaseTypes {
 
     /** 由自动配置调用，应用内不要使用 */
     public static void configure(Environment env) {
-        global = env.getProperty("scaffold.database.db-type", DatabaseType.class);
+        global = env.getProperty("matrix-boot.database.db-type", DatabaseType.class);
         Map<String, DatabaseType> ds = dataSourceTypes(env);
         byDataSource = Collections.unmodifiableMap(new LinkedHashMap<>(ds));
         primaryType = ds.get(primaryName(env));
@@ -67,7 +67,7 @@ public final class DatabaseTypes {
 
     /** 是否存在显式声明（决定 Bean Searcher 方言桥接 / JPA dialect 派生是否激活） */
     public static boolean declaredInEnvironment(Environment env) {
-        if (env.getProperty("scaffold.database.db-type", DatabaseType.class) != null) {
+        if (env.getProperty("matrix-boot.database.db-type", DatabaseType.class) != null) {
             return true;
         }
         return !dataSourceTypes(env).isEmpty();
@@ -75,18 +75,18 @@ public final class DatabaseTypes {
 
     /** 全局 db-type（未声明返回 null） */
     public static DatabaseType globalType(Environment env) {
-        return env.getProperty("scaffold.database.db-type", DatabaseType.class);
+        return env.getProperty("matrix-boot.database.db-type", DatabaseType.class);
     }
 
-    /** 动态数据源默认名（scaffold.datasource.dynamic.primary） */
+    /** 动态数据源默认名（matrix-boot.datasource.dynamic.primary） */
     public static String primaryName(Environment env) {
-        return env.getProperty("scaffold.datasource.dynamic.primary", "master");
+        return env.getProperty("matrix-boot.datasource.dynamic.primary", "master");
     }
 
     /** 各数据源块内联声明的 db-type（key = 数据源名） */
     public static Map<String, DatabaseType> dataSourceTypes(Environment env) {
         Map<String, DbConf> confs = Binder.get(env)
-                .bind("scaffold.datasource.dynamic.datasources", Bindable.mapOf(String.class, DbConf.class))
+                .bind("matrix-boot.datasource.dynamic.datasources", Bindable.mapOf(String.class, DbConf.class))
                 .orElseGet(LinkedHashMap::new);
         LinkedHashMap<String, DatabaseType> types = new LinkedHashMap<>();
         confs.forEach((name, conf) -> {

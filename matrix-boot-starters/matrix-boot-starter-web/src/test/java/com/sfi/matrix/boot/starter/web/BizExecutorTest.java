@@ -93,9 +93,9 @@ class BizExecutorTest {
     void queueOverflowShouldFallBackToCallerThread() {
         WebApplicationContextRunner tight = new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(WebAutoConfiguration.class, JacksonAutoConfiguration.class))
-                .withPropertyValues("scaffold.executor.biz.core-size=1",
-                        "scaffold.executor.biz.max-size=1",
-                        "scaffold.executor.biz.queue-capacity=1");
+                .withPropertyValues("matrix-boot.executor.biz.core-size=1",
+                        "matrix-boot.executor.biz.max-size=1",
+                        "matrix-boot.executor.biz.queue-capacity=1");
         tight.run(context -> {
             ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
             TEST_TTL.set("caller-thread-user");
@@ -117,7 +117,7 @@ class BizExecutorTest {
     void disabledShouldNotRegisterBizExecutor() {
         WebApplicationContextRunner off = new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(WebAutoConfiguration.class, JacksonAutoConfiguration.class))
-                .withPropertyValues("scaffold.executor.biz.enabled=false");
+                .withPropertyValues("matrix-boot.executor.biz.enabled=false");
         off.run(context -> {
             assertThat(context).doesNotHaveBean("scaffoldBizExecutor");
             // @Async 专属池不受 biz 开关影响

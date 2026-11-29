@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 安全部配置项，前缀 {@code scaffold.security}。
+ * 安全部配置项，前缀 {@code matrix-boot.security}。
  *
  * <p>边界链只认两类放行来源：代码里的 {@code @Anonymous} 注解（意图跟代码走）
  * 与本配置的 {@code permit-urls}（兜底代码外路径：静态资源、三方 jar 的接口）。
@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.security")
+@ConfigurationProperties(prefix = "matrix-boot.security")
 public class SecurityProperties {
 
     /** 兜底白名单（ant 风格）：注解覆盖不到的路径，如 /static/** */

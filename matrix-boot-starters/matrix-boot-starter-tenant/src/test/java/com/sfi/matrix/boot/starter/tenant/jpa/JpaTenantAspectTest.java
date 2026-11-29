@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author lianghang
  */
 @SpringBootTest(classes = TestApp.class,
-        properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "scaffold.tenant.enabled=true"})
+        properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "matrix-boot.tenant.enabled=true"})
 class JpaTenantAspectTest {
 
     @Autowired

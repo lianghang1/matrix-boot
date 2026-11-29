@@ -9,7 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 推送门面：业务侧唯一入口，负责通道扇出与跨实例转发。
  *
  * <p>单实例：消息直接在本机各通道（SSE/WebSocket）投递；多实例
- * （{@code scaffold.push.multi-instance=true}）：经 {@link PushRelay}
+ * （{@code matrix-boot.push.multi-instance=true}）：经 {@link PushRelay}
  * 扇出到全部节点，各节点订阅回调后本机投递——同一账户的连接散布在
  * 多个节点上时依然可达。</p>
  *

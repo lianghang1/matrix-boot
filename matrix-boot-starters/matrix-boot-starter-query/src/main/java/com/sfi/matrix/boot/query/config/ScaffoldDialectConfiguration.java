@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Bean Searcher 方言桥接：把 {@code scaffold.database.db-type} 声明派生为 BS 的
+ * Bean Searcher 方言桥接：把 {@code matrix-boot.database.db-type} 声明派生为 BS 的
  * {@link Dialect}，使 Bean Searcher 检索（含 @TableX 计划）随统一声明自动适配数据库。
  *
  * <p>覆盖机制（BS 官方设计）：BS 自动配置的 dialect Bean 带
@@ -54,7 +54,7 @@ public class ScaffoldDialectConfiguration {
     @Conditional(DatabaseTypes.DeclaredCondition.class)
     public Dialect databaseDialect(Environment env, ObjectProvider<List<NamedDataSource>> namedDataSources) {
         if (env.containsProperty("bean-searcher.sql.dialect")) {
-            log.warn("已声明 scaffold.database.db-type，bean-searcher.sql.dialect 配置将被忽略（以脚手架统一声明为准）");
+            log.warn("已声明 matrix-boot.database.db-type，bean-searcher.sql.dialect 配置将被忽略（以脚手架统一声明为准）");
         }
         DatabaseType global = DatabaseTypes.globalType(env);
         Map<String, DatabaseType> dsTypes = DatabaseTypes.dataSourceTypes(env);

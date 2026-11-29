@@ -3,11 +3,11 @@ package com.sfi.matrix.boot.starter.push;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 推送配置项（前缀 {@code scaffold.push}）。
+ * 推送配置项（前缀 {@code matrix-boot.push}）。
  *
  * @author lianghang
  */
-@ConfigurationProperties(prefix = "scaffold.push")
+@ConfigurationProperties(prefix = "matrix-boot.push")
 public class PushProperties {
 
     /** starter 总开关 */

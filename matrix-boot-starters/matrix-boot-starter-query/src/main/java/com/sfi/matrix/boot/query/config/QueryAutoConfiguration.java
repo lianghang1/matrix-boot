@@ -28,7 +28,7 @@ import org.springframework.context.annotation.Bean;
  * @author lianghang
  */
 @AutoConfiguration(after = BeanSearcherAutoConfiguration.class)
-@ConditionalOnProperty(name = "scaffold.query.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "matrix-boot.query.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(QueryProperties.class)
 public class QueryAutoConfiguration {
 

@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 动态数据源配置项，前缀 {@code scaffold.datasource.dynamic}。
+ * 动态数据源配置项，前缀 {@code matrix-boot.datasource.dynamic}。
  *
  * <p>以 {@code @Bean + @ConfigurationProperties} 方式声明，IDE 依据返回类型校验配置键；
  * additional-spring-configuration-metadata.json 补充 {name} 占位说明。</p>
@@ -55,7 +55,7 @@ public class DynamicDataSourceProperties {
 
         /**
          * 数据库类型（国产库必填，主流库可省略）；
-         * 缺省回落全局 {@code scaffold.database.db-type}，再缺省按 MySQL 系处理。
+         * 缺省回落全局 {@code matrix-boot.database.db-type}，再缺省按 MySQL 系处理。
          * 消费方：JPA dialect 派生、Bean Searcher 方言桥接、doNativeQuery 分页。
          */
         private com.sfi.matrix.boot.common.database.DatabaseType dbType;

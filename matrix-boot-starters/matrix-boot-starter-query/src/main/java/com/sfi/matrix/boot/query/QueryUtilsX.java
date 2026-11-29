@@ -111,7 +111,7 @@ public final class QueryUtilsX {
     private static BeanSearcher searcher() {
         BeanSearcher s = beanSearcher;
         if (s == null) {
-            throw new IllegalStateException("QueryUtilsX 未初始化：请引入 matrix-boot-starter-query 并保持 scaffold.query.enabled=true");
+            throw new IllegalStateException("QueryUtilsX 未初始化：请引入 matrix-boot-starter-query 并保持 matrix-boot.query.enabled=true");
         }
         return s;
     }
@@ -119,7 +119,7 @@ public final class QueryUtilsX {
     private static MapSearcher mapSearcher() {
         MapSearcher s = mapSearcher;
         if (s == null) {
-            throw new IllegalStateException("QueryUtilsX 未初始化：请引入 matrix-boot-starter-query 并保持 scaffold.query.enabled=true");
+            throw new IllegalStateException("QueryUtilsX 未初始化：请引入 matrix-boot-starter-query 并保持 matrix-boot.query.enabled=true");
         }
         return s;
     }
@@ -377,7 +377,7 @@ public final class QueryUtilsX {
     }
 
     /**
-     * 原生 SQL 分页查询：分页片段按 {@code scaffold.database.db-type} 派生
+     * 原生 SQL 分页查询：分页片段按 {@code matrix-boot.database.db-type} 派生
      * （MySQL/PG/金仓/openGauss/OceanBase 用 LIMIT 组，Oracle/SQL Server/达梦用 OFFSET-FETCH 组），
      * 未声明时维持 LIMIT 语法（MySQL 系）。
      */
@@ -394,7 +394,7 @@ public final class QueryUtilsX {
         }
         Map<String, Object> bind = params == null ? new java.util.HashMap<>() : new java.util.HashMap<>(params);
         String execSql = sql;
-        // 分页片段按 scaffold.database.db-type 派生（LIMIT 组 / OFFSET-FETCH 组），未声明时维持 LIMIT（MySQL 系）
+        // 分页片段按 matrix-boot.database.db-type 派生（LIMIT 组 / OFFSET-FETCH 组），未声明时维持 LIMIT（MySQL 系）
         com.sfi.matrix.boot.common.database.DatabaseType dbType =
                 com.sfi.matrix.boot.query.config.DatabaseTypes.resolve(null);
         if (isPaged(pageable)) {

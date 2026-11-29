@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.data.jpa.config;
 
 /**
- * 数据层配置属性，绑定前缀 {@code scaffold.data}，承载雪花 ID 的节点标识。
+ * 数据层配置属性，绑定前缀 {@code matrix-boot.data}，承载雪花 ID 的节点标识。
  *
  * <p>{@code workerId/datacenterId} 在多实例部署时必须各节点不同，否则不同实例
  * 会生成重复 ID——建议通过环境变量按实例注入。</p>

@@ -34,7 +34,7 @@ class ScaffoldDialectConfigurationTest {
     @Test
     void declaredDbTypeOverridesBeanSearcherConfig() {
         runner.withPropertyValues(
-                        "scaffold.database.db-type=KINGBASE",
+                        "matrix-boot.database.db-type=KINGBASE",
                         "bean-searcher.sql.dialect=MySQL")
                 .run(ctx -> {
                     // 脚手架派生方言注册，BS 的 bean-searcher.sql.dialect 被覆盖
@@ -47,7 +47,7 @@ class ScaffoldDialectConfigurationTest {
 
     @Test
     void singleDbRegistersPlainDialect() {
-        runner.withPropertyValues("scaffold.database.db-type=ORACLE")
+        runner.withPropertyValues("matrix-boot.database.db-type=ORACLE")
                 .run(ctx -> {
                     assertThat(ctx.getBean("databaseDialect"))
                             .isInstanceOf(cn.zhxu.bs.dialect.OracleDialect.class);
@@ -57,8 +57,8 @@ class ScaffoldDialectConfigurationTest {
     @Test
     void multiDbAssemblesDynamicDialect() {
         runner.withPropertyValues(
-                        "scaffold.database.db-type=MYSQL",
-                        "scaffold.datasource.dynamic.datasources.cemetery.db-type=KINGBASE")
+                        "matrix-boot.database.db-type=MYSQL",
+                        "matrix-boot.datasource.dynamic.datasources.cemetery.db-type=KINGBASE")
                 .run(ctx -> {
                     cn.zhxu.bs.dialect.DynamicDialect dynamic =
                             (cn.zhxu.bs.dialect.DynamicDialect) ctx.getBean("databaseDialect");
@@ -69,7 +69,7 @@ class ScaffoldDialectConfigurationTest {
 
     @Test
     void userDialectBeanWins() {
-        runner.withPropertyValues("scaffold.database.db-type=KINGBASE")
+        runner.withPropertyValues("matrix-boot.database.db-type=KINGBASE")
                 .withBean("myDialect", MySqlDialect.class)
                 .run(ctx -> {
                     // 用户 Bean 优先：脚手架与 BS 都退让

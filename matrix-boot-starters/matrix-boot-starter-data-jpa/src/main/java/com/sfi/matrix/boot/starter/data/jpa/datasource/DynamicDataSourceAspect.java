@@ -17,7 +17,7 @@ import org.springframework.core.annotation.Order;
  * <p><b>order 必须是最高优先级</b>——数据源切换必须发生在事务拦截器开启事务、
  * 拿到连接之前，否则连接已绑定到默认库、注解形同虚设。这是本组件唯一的硬性时序约束。</p>
  *
- * <p>key 在进入方法体之前与 {@code scaffold.datasource.dynamic.datasources} 配置比对，
+ * <p>key 在进入方法体之前与 {@code matrix-boot.datasource.dynamic.datasources} 配置比对，
  * 不存在直接抛 {@link IllegalStateException}——fail-fast，而非静默回落主库掩盖配置错误。</p>
  *
  * <p><b>注意：仅方法入口切换有效。</b>外层方法已开启 {@code @Transactional} 事务时，
@@ -48,7 +48,7 @@ public class DynamicDataSourceAspect {
             String key = target.value();
             if (!properties.getDatasources().containsKey(key)) {
                 throw new IllegalStateException(
-                        "数据源 [" + key + "] 未在 scaffold.datasource.dynamic.datasources 中配置，可用: "
+                        "数据源 [" + key + "] 未在 matrix-boot.datasource.dynamic.datasources 中配置，可用: "
                                 + properties.getDatasources().keySet());
             }
             DataSourceContextHolder.push(key);

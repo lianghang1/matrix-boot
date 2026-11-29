@@ -16,7 +16,7 @@ import java.util.Collections;
 /**
  * Hibernate dialect 派生器：用户未显式配置 {@code spring.jpa.database-platform} /
  * {@code spring.jpa.properties.hibernate.dialect} 时，按统一声明
- * （primary 数据源块内 {@code db-type} → 全局 {@code scaffold.database.db-type}）
+ * （primary 数据源块内 {@code db-type} → 全局 {@code matrix-boot.database.db-type}）
  * 派生 Hibernate dialect 注入 Environment；主流数据库返回 null，维持 Hibernate 自识别。
  *
  * <p>显式配置永远优先——本类只在用户未配置时补充，不覆盖任何已有声明。
@@ -50,7 +50,7 @@ public class HibernateDialectPostProcessor implements BeanFactoryPostProcessor {
             return; // 主流数据库，交给 Hibernate 自识别
         }
         if (type == DatabaseType.DAMENG && !classPresent(platform)) {
-            log.warn("scaffold.database.db-type=DAMENG：classpath 未找到社区 Hibernate 方言 {}，"
+            log.warn("matrix-boot.database.db-type=DAMENG：classpath 未找到社区 Hibernate 方言 {}，"
                     + "请引入达梦方言依赖，或显式配置 spring.jpa.database-platform，本次不注入", platform);
             return;
         }
@@ -63,10 +63,10 @@ public class HibernateDialectPostProcessor implements BeanFactoryPostProcessor {
      * 默认库（JPA 通路）的类型：单库取全局 db-type；多库取 primary 块内 db-type，缺省回落全局。
      */
     private static DatabaseType primaryType(ConfigurableEnvironment env) {
-        DatabaseType global = env.getProperty("scaffold.database.db-type", DatabaseType.class);
+        DatabaseType global = env.getProperty("matrix-boot.database.db-type", DatabaseType.class);
         try {
             DynamicDataSourceProperties dynamic = Binder.get(env)
-                    .bind("scaffold.datasource.dynamic", Bindable.of(DynamicDataSourceProperties.class))
+                    .bind("matrix-boot.datasource.dynamic", Bindable.of(DynamicDataSourceProperties.class))
                     .orElse(null);
             if (dynamic != null && dynamic.getDatasources() != null) {
                 DynamicDataSourceProperties.Conf conf = dynamic.getDatasources().get(dynamic.getPrimary());

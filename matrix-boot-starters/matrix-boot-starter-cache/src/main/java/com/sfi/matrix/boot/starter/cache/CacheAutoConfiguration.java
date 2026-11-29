@@ -21,10 +21,10 @@ import java.time.Duration;
  * <p>Redis 在场时装配 Caffeine + Redis 的 {@code TwoLevelCacheManager}；
  * Redis 缺席时退化为纯 Caffeine 本地缓存（单机语义，L2 静默缺席），
  * {@code @Cacheable} 用法不变。两者仅在容器中尚无 {@code CacheManager} 时生效，
- * 业务方可自行注册实现覆盖；配置前缀为 {@code scaffold.cache}，
+ * 业务方可自行注册实现覆盖；配置前缀为 {@code matrix-boot.cache}，
  * 同时启用声明式缓存注解支持。</p>
  *
- * <p>当 {@code scaffold.cache.type=redis} 时不注册任何 Bean，退化为 Boot
+ * <p>当 {@code matrix-boot.cache.type=redis} 时不注册任何 Bean，退化为 Boot
  * 自动配置提供的纯 Redis 缓存——两级缓存适合字典、配置类读多写少的数据，
  * 强一致场景请勿依赖本装配器。</p>
  *
@@ -59,7 +59,7 @@ public class CacheAutoConfiguration {
         }
     }
 
-    /** 无 Redis 退化：纯 Caffeine 本地缓存（单机语义），L1 TTL/容量沿用 scaffold.cache 配置 */
+    /** 无 Redis 退化：纯 Caffeine 本地缓存（单机语义），L1 TTL/容量沿用 matrix-boot.cache 配置 */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnMissingClass("org.springframework.data.redis.core.StringRedisTemplate")
     static class NoRedisDegradedConfiguration {
