@@ -13,7 +13,7 @@
     <artifactId>matrix-boot-starter-log</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-log</name>
-    <description>统一日志：logback 模板（文本 + JSON 结构化 + 独立错误文件），应用显式引入即生效</description>
+    <description>日志平台接入点：logback 模板（文本 / JSON 结构化 / 独立错误文件），JSON 通道对齐 ELK 等平台采集，traceId 经 MDC 透传；应用显式引入即生效，未来接日志平台在此加 appender/依赖</description>
 
     <dependencies>
         <dependency>
