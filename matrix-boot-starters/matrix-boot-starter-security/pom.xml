@@ -13,7 +13,7 @@
     <artifactId>matrix-boot-starter-security</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-security</name>
-    <description>安全边界与授权：单条 SecurityFilterChain + @Anonymous 白名单 + anyRequest authenticated 兜底；@RequirePerm 方法级权限注解与切面同模块内聚</description>
+    <description>安全边界、授权与认证：单条 SecurityFilterChain + @Anonymous 白名单 + anyRequest authenticated 兜底；@RequirePerm 方法级权限注解与裁决器同模块内聚；token 会话认证 + 登录防刷 + 图形验证码（Redis 在场时装配）</description>
 
     <dependencies>
         <dependency>
@@ -45,6 +45,18 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
+        </dependency>
+
+        <!-- 会话认证底座：Redis 在场时装配 token 会话 / 防刷 / 验证码，缺席时跳过 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- 计算型验证码：仅引 hutool 单模块（版本走 matrix-boot-dependencies），不用 hutool-all -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-captcha</artifactId>
         </dependency>
 
         <!-- 上下文跨线程池传递底座 -->

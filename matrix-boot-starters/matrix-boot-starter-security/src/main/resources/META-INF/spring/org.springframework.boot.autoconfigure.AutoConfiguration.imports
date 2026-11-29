@@ -1,1 +1,2 @@
 com.sfi.matrix.boot.starter.security.config.MatrixSecurityAutoConfiguration
+com.sfi.matrix.boot.starter.security.token.config.TokenAutoConfiguration

@@ -18,17 +18,15 @@ matrix-boot/
     ├── matrix-boot-starter-liquibase     Liquibase 集成：国产库 Database 派生 / 多数据源按库迁移（可选）
     ├── matrix-boot-starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
     ├── matrix-boot-starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
-    ├── matrix-boot-starter-security      认证鉴权：token 会话(Redis) / 身份上下文 / 权限校验
-    ├── matrix-boot-starter-security-token token 会话扩展
-    ├── matrix-boot-starter-cache         Caffeine L1 + Redis L2 两级缓存
-    ├── matrix-boot-starter-redis         Redis 客户端封装
-    ├── matrix-boot-starter-protection    限流 / 幂等 / 分布式锁
+    ├── matrix-boot-starter-security      认证鉴权：SecurityFilterChain + @Anonymous + @RequirePerm 方法级授权 + token 会话(Redis) / 身份上下文
+    ├── matrix-boot-starter-redis         Redis 基建：RedisOps 薄门面(TTL 强制) + SerialOps 单号 + Caffeine L1 / Redis L2 两级缓存
+    ├── matrix-boot-starter-protection-core 服务保护轻量核：AbuseGuard / RedisLockUtil（供 job / message 复用）
+    ├── matrix-boot-starter-protection    限流 / 幂等 / 分布式锁（注解切面）
     ├── matrix-boot-starter-job           AbstractJob 定时任务体系（执行日志 / 分布式锁）
     ├── matrix-boot-starter-powerjob      PowerJob 执行器适配
     ├── matrix-boot-starter-crypto        敏感字段加密（AES-256-GCM / SM4）
     ├── matrix-boot-starter-message       短信 + 邮件
-    ├── matrix-boot-starter-push          SSE 实时推送
-    ├── matrix-boot-starter-ws            WebSocket 双向通道
+    ├── matrix-boot-starter-push          实时推送：SSE(默认) + WebSocket(matrix-boot.ws.enabled=true) 双通道
     └── matrix-boot-starter-test          统一测试底座
 ```
 

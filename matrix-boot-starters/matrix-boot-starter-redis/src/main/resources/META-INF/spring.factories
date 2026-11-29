@@ -1,2 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  com.sfi.matrix.boot.starter.redis.config.RedisAutoConfiguration

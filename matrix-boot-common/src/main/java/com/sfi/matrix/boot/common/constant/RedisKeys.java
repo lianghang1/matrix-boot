@@ -38,7 +38,7 @@ public final class RedisKeys {
     /** 登录失败计数（IP 维度滑动窗口） */
     public static final String SECURITY_LOGIN_IP = "matrix:security:login:ip:";
 
-    /** 通用缓存（starter-cache） */
+    /** 通用缓存（starter-redis 两级缓存） */
     public static final String CACHE = "matrix:cache:";
 
     /** SSE 多实例推送转发（pub/sub 频道名） */

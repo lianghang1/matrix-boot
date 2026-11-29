@@ -1,0 +1,2 @@
+com.sfi.matrix.boot.starter.redis.config.RedisAutoConfiguration
+com.sfi.matrix.boot.starter.redis.cache.CacheAutoConfiguration

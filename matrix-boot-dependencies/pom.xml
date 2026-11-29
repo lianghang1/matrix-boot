@@ -106,16 +106,6 @@
             </dependency>
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-security-token</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-cache</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-protection-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -157,11 +147,6 @@
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-push</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-ws</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

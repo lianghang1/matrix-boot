@@ -3,9 +3,10 @@ package com.sfi.matrix.boot.starter.push;
 /**
  * 推送通道 SPI：SSE 与 WebSocket 是同层的两个通道实现。
  *
- * <p>{@code starter-push} 内置 SSE 通道；引入 {@code starter-ws} 后其
- * WebSocket 通道 Bean 自动加入本列表——业务面向 {@link PushService}
- * 推送，消息同时到达在线的各通道连接，业务代码不感知通道差异。</p>
+ * <p>{@code starter-push} 内置 SSE 通道（默认启用）与 WebSocket 通道
+ * （{@code matrix-boot.ws.enabled=true} 开启）；各通道 Bean 自动加入本列表，
+ * 业务面向 {@link PushService} 推送，消息同时到达在线的各通道连接，
+ * 业务代码不感知通道差异。</p>
  *
  * @author lianghang
  */
