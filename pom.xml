@@ -8,23 +8,23 @@
         <groupId>com.sfi.matrix.boot</groupId>
         <artifactId>matrix-boot-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-        <relativePath>scaffold-parent/pom.xml</relativePath>
+        <relativePath>matrix-boot-parent/pom.xml</relativePath>
     </parent>
 
     <groupId>com.sfi.matrix.boot</groupId>
     <artifactId>matrix-boot</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>scaffold</name>
-    <description>JDK8 Spring Boot 脚手架（多模块聚合）：properties/dependencyManagement/插件统一继承自 scaffold-parent，
-        外部项目也以 scaffold-parent 为父——框架与项目共享同一套版本与构建基线</description>
+    <name>matrix-boot</name>
+    <description>JDK8 Spring Boot 脚手架（多模块聚合）：properties/dependencyManagement/插件统一继承自 matrix-boot-parent，
+        外部项目也以 matrix-boot-parent 为父——框架与项目共享同一套版本与构建基线</description>
 
     <modules>
-        <module>scaffold-parent</module>
-        <module>scaffold-dependencies</module>
-        <module>scaffold-common</module>
-        <module>scaffold-http</module>
-        <module>scaffold-starters</module>
+        <module>matrix-boot-parent</module>
+        <module>matrix-boot-dependencies</module>
+        <module>matrix-boot-common</module>
+        <module>matrix-boot-http</module>
+        <module>matrix-boot-starters</module>
     </modules>
 
     <build>

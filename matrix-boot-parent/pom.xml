@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.sfi.matrix.boot</groupId>
+    <artifactId>matrix-boot-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>matrix-boot-parent</name>
+    <description>外部项目统一父 POM：继承即获得全家桶版本管理（经 BOM 导入）+ 统一插件配置。
+        项目仓库只放业务差异代码与启动宿主，框架能力一律走 scaffold 版本号。</description>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- 与 matrix-boot-dependencies 中同名属性保持同步（import BOM 不传递属性，插件版本需在此声明） -->
+        <spring-boot.version>2.7.18</spring-boot.version>
+        <nexus.releases>http://maven.sfitech.cn:8088/nexus/content/repositories/releases</nexus.releases>
+        <nexus.snapshots>http://maven.sfitech.cn:8088/nexus/content/repositories/snapshots</nexus.snapshots>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 一把梭导入：Spring Boot 官方 BOM + 三方钉版 + scaffold 自产模块版本，全部由 BOM 唯一出口 -->
+            <dependency>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-dependencies</artifactId>
+                <version>1.0.0-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.11.0</version>
+                    <configuration>
+                        <source>1.8</source>
+                        <target>1.8</target>
+                        <encoding>UTF-8</encoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>3.4.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>0.8.8</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.2.5</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <!-- 发布目标：nexus 私服（地址经 -D 覆盖或 settings.xml 镜像，占位默认值禁止提交真实凭据） -->
+    <distributionManagement>
+        <repository>
+            <id>sfi-releases</id>
+            <url>${nexus.releases}</url>
+        </repository>
+        <snapshotRepository>
+            <id>sfi-snapshots</id>
+            <url>${nexus.snapshots}</url>
+        </snapshotRepository>
+    </distributionManagement>
+</project>
