@@ -1,12 +1,25 @@
 package com.sfi.matrix.boot.starter.web;
 
+import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sfi.matrix.boot.starter.web.desensitize.Desensitize;
-import com.sfi.matrix.boot.starter.web.desensitize.DesensitizeType;
+import com.sfi.matrix.boot.common.desensitize.annotation.BankCardDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.ChineseNameDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.EmailDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.IdCardDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.MobileDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.SliderDesensitize;
+import com.sfi.matrix.boot.common.desensitize.annotation.DesensitizeBy;
+import com.sfi.matrix.boot.common.desensitize.handler.DesensitizationHandler;
+import com.sfi.matrix.boot.common.desensitize.handler.MobileDesensitizeHandler;
 import com.sfi.matrix.boot.starter.web.xss.XssRequestWrapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.util.Map;
@@ -28,23 +41,26 @@ class DesensitizeAndXssTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
     static class UserDto {
-        @Desensitize(DesensitizeType.PHONE)
+        @MobileDesensitize
         public String phone = "13800001234";
 
-        @Desensitize(DesensitizeType.EMAIL)
+        @EmailDesensitize
         public String email = "zhangsan@example.com";
 
-        @Desensitize(DesensitizeType.ID_CARD)
+        @IdCardDesensitize
         public String idCard = "110101199001011234";
 
-        @Desensitize(DesensitizeType.BANK_CARD)
+        @BankCardDesensitize
         public String bankCard = "6222021234567890567";
 
-        @Desensitize(DesensitizeType.NAME)
+        @ChineseNameDesensitize
         public String name = "张三丰";
 
-        @Desensitize(value = DesensitizeType.CUSTOM, prefixKeep = 2, suffixKeep = 2)
+        @SliderDesensitize(prefixKeep = 2, suffixKeep = 2)
         public String custom = "ABCD1234EFGH";
+
+        /** 未标注字段：验证零侵入，脱敏器不应改动它 */
+        public String plain = "no-mask-field";
     }
 
     @Test
@@ -57,6 +73,78 @@ class DesensitizeAndXssTest {
         assertTrue(json.contains("张****"), json);
         assertTrue(json.contains("AB****GH"), json);
         assertFalse(json.contains("13800001234"));
+        // 未标注字段保持明文
+        assertTrue(json.contains("no-mask-field"), json);
+    }
+
+    /** 自定义注解通过 @DesensitizeBy 注册 handler，验证可扩展能力 */
+    @Documented
+    @Target(ElementType.FIELD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @JacksonAnnotationsInside
+    @DesensitizeBy(handler = UpperCaseHandler.class)
+    @interface UpperCase {
+    }
+
+    static class UpperCaseHandler implements DesensitizationHandler<UpperCase> {
+        @Override
+        public String desensitize(String origin, UpperCase annotation) {
+            return origin.toUpperCase();
+        }
+    }
+
+    static class CustomDto {
+        @UpperCase
+        public String code = "abcd1234";
+    }
+
+    @Test
+    void customAnnotationWithHandler() throws Exception {
+        String json = mapper.writeValueAsString(new CustomDto());
+        assertTrue(json.contains("ABCD1234"), json);
+    }
+
+    /** 带 disable 属性的注解，验证阶段 3 权限豁免 */
+    @Documented
+    @Target(ElementType.FIELD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @JacksonAnnotationsInside
+    @DesensitizeBy(handler = MaskCodeHandler.class)
+    @interface MaskCode {
+        String disable() default "";
+    }
+
+    static class MaskCodeHandler implements DesensitizationHandler<MaskCode> {
+        @Override
+        public String desensitize(String origin, MaskCode annotation) {
+            return origin.substring(0, 2) + "****";
+        }
+    }
+
+    static class DisableDto {
+        @MaskCode(disable = "true")
+        public String noMask = "AB123456";
+
+        @MaskCode(disable = "false")
+        public String masked = "CD123456";
+
+        @MaskCode
+        public String defaultMasked = "EF123456";
+
+        /** 引用不存在的 Bean：求值失败必须保守脱敏，不泄露明文 */
+        @MaskCode(disable = "@notExistBean.has('x')")
+        public String failSafe = "GH123456";
+    }
+
+    @Test
+    void disableExpression() throws Exception {
+        String json = mapper.writeValueAsString(new DisableDto());
+        assertTrue(json.contains("AB123456"), json);   // disable=true 出明文
+        assertTrue(json.contains("CD****"), json);      // disable=false 脱敏
+        assertTrue(json.contains("EF****"), json);      // 默认脱敏
+        assertTrue(json.contains("GH****"), json);      // 求值异常兜底脱敏
+        assertFalse(json.contains("CD123456"), json);
+        assertFalse(json.contains("GH123456"), json);
     }
 
     @Test

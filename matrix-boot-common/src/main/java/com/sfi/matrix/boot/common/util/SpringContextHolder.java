@@ -56,6 +56,11 @@ public class SpringContextHolder implements ApplicationContextAware {
         requireContext().publishEvent(event);
     }
 
+    /** 取上下文，未就绪返回 null（供 SpEL BeanResolver 等容错场景使用）。 */
+    public static ApplicationContext getContextOrNull() {
+        return CONTEXT;
+    }
+
     private static ApplicationContext requireContext() {
         ApplicationContext ctx = CONTEXT;
         if (ctx == null) {

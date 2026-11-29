@@ -1,5 +1,7 @@
 package com.sfi.matrix.boot.common.util;
 
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.context.expression.MapAccessor;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
@@ -38,6 +40,20 @@ public final class SpringExpressionUtils {
     /** 求值并转换为目标类型。 */
     public static <T> T evaluate(String expression, Map<String, Object> variables, Class<T> returnType) {
         return compile(expression).getValue(evaluationContext(variables), returnType);
+    }
+
+    /**
+     * 求值支持 {@code @beanName.method()} 的 SpEL（脱敏 disable 表达式用）。
+     * 容器未就绪时不注册 BeanResolver，表达式若引用 Bean 会自然失败，由调用方兜底。
+     */
+    public static Object evaluateWithBeans(String expression, Map<String, Object> variables) {
+        Expression expr = compile(expression);
+        StandardEvaluationContext context = evaluationContext(variables);
+        ApplicationContext ctx = SpringContextHolder.getContextOrNull();
+        if (ctx != null) {
+            context.setBeanResolver(new BeanFactoryResolver(ctx));
+        }
+        return expr.getValue(context);
     }
 
     /** 模板表达式求值：{@code "订单{@link #orderId} 已发货"} 形态，返回拼装后的文本。 */

@@ -5,7 +5,7 @@ import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.common.util.BizAssert;
 import com.sfi.matrix.boot.common.util.IpUtils;
 import com.sfi.matrix.boot.common.util.JsonUtils;
-import com.sfi.matrix.boot.common.util.MaskUtils;
+import com.sfi.matrix.boot.common.util.DesensitizeUtils;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -33,16 +33,16 @@ class CoreUtilsTest {
 
     @Test
     void maskAllTypes() {
-        assertEquals("138****5678", MaskUtils.phone("13812345678"));
-        assertEquals("a****@example.com", MaskUtils.email("alice@example.com"));
-        assertEquals("110101****1234", MaskUtils.idCard("110101199001011234"));
-        assertEquals("6222****1234", MaskUtils.bankCard("6222020200112341234"));
-        assertEquals("张****", MaskUtils.name("张三"));
-        assertEquals("ab****gh", MaskUtils.custom("abcdefgh", 2, 2));
+        assertEquals("138****5678", DesensitizeUtils.phone("13812345678"));
+        assertEquals("a****@example.com", DesensitizeUtils.email("alice@example.com"));
+        assertEquals("110101****1234", DesensitizeUtils.idCard("110101199001011234"));
+        assertEquals("6222****1234", DesensitizeUtils.bankCard("6222020200112341234"));
+        assertEquals("张****", DesensitizeUtils.name("张三"));
+        assertEquals("ab****gh", DesensitizeUtils.custom("abcdefgh", 2, 2));
         // 过短源串整体打码，null/空串原样返回
-        assertEquals(MaskUtils.MASK, MaskUtils.phone("138"));
-        assertNull(MaskUtils.phone(null));
-        assertEquals("", MaskUtils.name(""));
+        assertEquals(DesensitizeUtils.MASK, DesensitizeUtils.phone("138"));
+        assertNull(DesensitizeUtils.phone(null));
+        assertEquals("", DesensitizeUtils.name(""));
     }
 
     @Test
