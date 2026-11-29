@@ -23,7 +23,7 @@
         <!-- 短信防刷复用 protection 的 AbuseGuard -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-protection</artifactId>
+            <artifactId>matrix-boot-starter-protection-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -32,6 +32,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <!-- SmsAbuseGuard 从 RequestContextHolder 取客户端 IP，显式依赖 spring-web -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
         </dependency>
         <!-- 仅用于从请求上下文取客户端 IP 做防刷计数，运行期由 web 容器提供 -->
         <dependency>

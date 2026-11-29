@@ -1,4 +1,4 @@
-package com.sfi.matrix.boot.starter.protection.lock;
+package com.sfi.matrix.boot.starter.protection.core;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;

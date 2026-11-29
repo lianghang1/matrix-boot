@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.message;
 
 import com.sfi.matrix.boot.common.util.IpUtils;
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseGuard;
+import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -98,7 +98,7 @@ public class SmsAbuseGuard {
     }
 
     /**
-     * 发送前校验并计数：任一道闸超限抛 {@link com.sfi.matrix.boot.starter.protection.abuse.AbuseException}。
+     * 发送前校验并计数：任一道闸超限抛 {@link com.sfi.matrix.boot.starter.protection.core.AbuseException}。
      *
      * @param phoneNumber 目标手机号
      */

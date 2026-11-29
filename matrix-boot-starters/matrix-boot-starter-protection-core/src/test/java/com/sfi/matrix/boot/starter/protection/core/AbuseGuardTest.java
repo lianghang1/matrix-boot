@@ -1,7 +1,6 @@
-package com.sfi.matrix.boot.starter.protection;
+package com.sfi.matrix.boot.starter.protection.core;
 
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseException;
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseGuard;
+import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.redis.core.StringRedisTemplate;

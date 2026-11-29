@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.job;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
-import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
+import com.sfi.matrix.boot.starter.protection.core.RedisLockUtil;
 
 /**
  * 任务运行环境的线程级载体：基类通过阿里 TransmittableThreadLocal 感知当前日志出口与锁工具。

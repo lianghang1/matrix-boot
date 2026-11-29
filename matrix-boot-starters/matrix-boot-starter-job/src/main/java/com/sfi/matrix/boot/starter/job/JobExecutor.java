@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.job;
 
-import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
+import com.sfi.matrix.boot.starter.protection.core.RedisLockUtil;
 
 /**
  * 双引擎共用的任务执行包装：安装运行环境（Recorder TTL）→ 执行 → 卸载。

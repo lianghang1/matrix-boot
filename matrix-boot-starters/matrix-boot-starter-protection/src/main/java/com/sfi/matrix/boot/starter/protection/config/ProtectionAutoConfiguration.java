@@ -1,11 +1,11 @@
 package com.sfi.matrix.boot.starter.protection.config;
 
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseGuard;
+import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import com.sfi.matrix.boot.starter.protection.idempotent.IdempotentAspect;
 import com.sfi.matrix.boot.starter.protection.identity.LoginIdentityLookup;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
 import com.sfi.matrix.boot.starter.protection.lock.DistributedLockAspect;
-import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
+import com.sfi.matrix.boot.starter.protection.core.RedisLockUtil;
 import com.sfi.matrix.boot.starter.protection.ratelimit.RateLimitAspect;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;

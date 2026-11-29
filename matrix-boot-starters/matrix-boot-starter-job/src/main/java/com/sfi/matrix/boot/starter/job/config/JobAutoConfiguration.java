@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.starter.job.config;
 import com.sfi.matrix.boot.starter.job.JobConfigProvider;
 import com.sfi.matrix.boot.starter.job.JobExecutor;
 import com.sfi.matrix.boot.starter.job.JobRunLogSink;
-import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
+import com.sfi.matrix.boot.starter.protection.core.RedisLockUtil;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;

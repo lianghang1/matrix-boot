@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.message;
 
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseException;
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseGuard;
+import com.sfi.matrix.boot.starter.protection.core.AbuseException;
+import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

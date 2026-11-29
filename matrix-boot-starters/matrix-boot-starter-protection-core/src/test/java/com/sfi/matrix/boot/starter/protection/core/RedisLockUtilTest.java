@@ -1,6 +1,5 @@
-package com.sfi.matrix.boot.starter.protection;
+package com.sfi.matrix.boot.starter.protection.core;
 
-import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;

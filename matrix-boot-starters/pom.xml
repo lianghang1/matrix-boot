@@ -27,6 +27,7 @@
         <module>matrix-boot-starter-security</module>
         <module>matrix-boot-starter-security-token</module>
         <module>matrix-boot-starter-cache</module>
+        <module>matrix-boot-starter-protection-core</module>
         <module>matrix-boot-starter-protection</module>
         <module>matrix-boot-starter-redis</module>
         <module>matrix-boot-starter-job</module>

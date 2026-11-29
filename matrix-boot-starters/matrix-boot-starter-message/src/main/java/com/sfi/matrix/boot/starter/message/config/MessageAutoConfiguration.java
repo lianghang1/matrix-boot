@@ -4,7 +4,7 @@ import com.sfi.matrix.boot.starter.message.DefaultNotificationService;
 import com.sfi.matrix.boot.starter.message.MessageProperties;
 import com.sfi.matrix.boot.starter.message.NotificationService;
 import com.sfi.matrix.boot.starter.message.SmsAbuseGuard;
-import com.sfi.matrix.boot.starter.protection.abuse.AbuseGuard;
+import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

@@ -13,12 +13,17 @@
     <artifactId>matrix-boot-starter-protection</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-protection</name>
-    <description>服务保护：Lua 原子限流 / 幂等 / Redis 分布式锁</description>
+    <description>服务保护：Lua 原子限流 / 幂等 / Redis 分布式锁（注解切面；复用工具在 protection-core）</description>
 
     <dependencies>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-common</artifactId>
+        </dependency>
+        <!-- 复用工具（AbuseGuard/RedisLockUtil）已从本模块下沉，注解切面仍依赖它们 -->
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-protection-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

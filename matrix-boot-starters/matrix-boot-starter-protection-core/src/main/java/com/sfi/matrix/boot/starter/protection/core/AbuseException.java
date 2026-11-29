@@ -1,4 +1,4 @@
-package com.sfi.matrix.boot.starter.protection.abuse;
+package com.sfi.matrix.boot.starter.protection.core;
 
 import com.sfi.matrix.boot.common.exception.BizException;
 import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
