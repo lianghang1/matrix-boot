@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.sfi.scaffold</groupId>
-    <artifactId>scaffold-dependencies</artifactId>
+    <groupId>com.sfi.matrix.boot</groupId>
+    <artifactId>matrix-boot-dependencies</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>scaffold-dependencies</name>
@@ -58,108 +58,108 @@
         <dependencies>
             <!-- 自产模块版本（与 BOM 同版发布，外部项目禁止自行写版本号） -->
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-common</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-web</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-web</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-ip</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-ip</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-log</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-log</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-data-jpa</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-data-jpa</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-liquibase</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-liquibase</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-tenant</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-tenant</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-query</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-query</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-security</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-security-token</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-security-token</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-cache</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-cache</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-protection</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-protection</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-redis</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-redis</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-job</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-job</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-message</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-message</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-crypto</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-crypto</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-powerjob</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-powerjob</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-http</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-http</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-push</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-push</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-ws</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-ws</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.sfi.scaffold</groupId>
-                <artifactId>scaffold-starter-test</artifactId>
+                <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-test</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <!-- Spring Boot 官方 BOM（先声明，保证其版本优先于后导入的 conflux BOM） -->

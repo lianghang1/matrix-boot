@@ -5,25 +5,25 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-push</artifactId>
+    <artifactId>matrix-boot-starter-push</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-push</name>
     <description>服务端实时推送：SSE 连接注册表 + PushChannel 扩展点 + Redis 多实例转发，认证复用统一账户会话</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <!-- LoginContext / 统一账户身份 -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

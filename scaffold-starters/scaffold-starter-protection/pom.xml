@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-protection</artifactId>
+    <artifactId>matrix-boot-starter-protection</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-protection</name>
     <description>服务保护：Lua 原子限流 / 幂等 / Redis 分布式锁</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -40,8 +40,8 @@
         </dependency>
         <!-- 登录身份上下文为可选：security 在场时幂等/限流取真实登录用户，缺席回落网关 header / IP -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security</artifactId>
             <optional>true</optional>
         </dependency>
         <dependency>

@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-redis</artifactId>
+    <artifactId>matrix-boot-starter-redis</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-redis</name>
     <description>Redis 基建：统一 JSON 序列化的 RedisOps 薄门面（TTL 强制）+ RedisKeys 全局 key 前缀契约。低频结构化操作（hash/list/zset）不封装，业务直透标准 RedisTemplate</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

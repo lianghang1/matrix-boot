@@ -5,24 +5,24 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-security</artifactId>
+    <artifactId>matrix-boot-starter-security</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-security</name>
     <description>安全边界：单条 SecurityFilterChain，@Anonymous/yml 白名单/Customizer 扩展点/anyRequest authenticated 兜底</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-data-jpa</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-data-jpa</artifactId>
             <!-- 可选：仅 LoginContext 审计人同步（ScaffoldAuditorHolder），缺席时静默跳过 -->
             <optional>true</optional>
         </dependency>

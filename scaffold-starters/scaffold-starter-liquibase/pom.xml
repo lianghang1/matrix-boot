@@ -5,19 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-liquibase</artifactId>
+    <artifactId>matrix-boot-starter-liquibase</artifactId>
     <name>scaffold-starter-liquibase</name>
     <description>Liquibase 集成：国产数据库 Database 派生 + 多数据源按库迁移（可选 starter）</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
 
         <!-- Liquibase 是本 starter 的能力本体（叶子 starter，无被连带传递场景），引即得 -->

@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-log</artifactId>
+    <artifactId>matrix-boot-starter-log</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-log</name>
     <description>统一日志：logback 模板（文本 + JSON 结构化 + 独立错误文件），应用显式引入即生效</description>

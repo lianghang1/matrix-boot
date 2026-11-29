@@ -5,30 +5,30 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-ws</artifactId>
+    <artifactId>matrix-boot-starter-ws</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-ws</name>
     <description>WebSocket 双向通道：握手复用 token 会话、会话注册表、PushChannel 接入推送体系；默认关闭</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <!-- PushService / PushChannel / 多实例转发复用 -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-push</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-push</artifactId>
         </dependency>
         <!-- 握手鉴权复用 token 会话 -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security-token</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security-token</artifactId>
             <!-- 可选：token 认证组件在场时启用握手鉴权，缺席时握手不设防 -->
             <optional>true</optional>
         </dependency>

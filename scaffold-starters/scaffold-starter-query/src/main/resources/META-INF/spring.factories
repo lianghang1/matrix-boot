@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-  com.sfi.scaffold.query.config.BeanSearcherParamDefaults
+  com.sfi.matrix.boot.query.config.BeanSearcherParamDefaults

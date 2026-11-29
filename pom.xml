@@ -5,14 +5,14 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-parent</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>scaffold-parent/pom.xml</relativePath>
     </parent>
 
-    <groupId>com.sfi.scaffold</groupId>
-    <artifactId>scaffold</artifactId>
+    <groupId>com.sfi.matrix.boot</groupId>
+    <artifactId>matrix-boot</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>scaffold</name>

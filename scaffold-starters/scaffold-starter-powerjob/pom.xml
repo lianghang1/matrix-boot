@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-powerjob</artifactId>
+    <artifactId>matrix-boot-starter-powerjob</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-powerjob</name>
     <description>PowerJob 执行器适配：AbstractJob 零改动接入 PowerJob 调度平台（信创友好，Server 为 JPA 架构）</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-job</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-job</artifactId>
         </dependency>
 
         <!-- PowerJob worker（官方 starter，powerjob.worker.enabled=true 时才启动 worker） -->

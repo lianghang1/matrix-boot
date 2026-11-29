@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-crypto</artifactId>
+    <artifactId>matrix-boot-starter-crypto</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-crypto</name>
     <description>敏感数据加密：DataCipher SPI（AES-256-GCM 默认 / SM4 国密）+ SM3 摘要</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
 
         <!-- BouncyCastle：SM3/SM4 国密实现（信创验收硬指标） -->

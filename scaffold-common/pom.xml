@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-common</artifactId>
+    <artifactId>matrix-boot-common</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-common</name>
     <description>公共地基：全局常量 / 统一响应 / 错误码 / 异常体系 / 域工具类（excel/json/mask/ip 等，纯工具层非 starter）</description>

@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-query</artifactId>
+    <artifactId>matrix-boot-starter-query</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-query</name>
     <description>动态检索：Bean Searcher 底座 + SearchFilter/QueryUtils 门面（同事务、QueryPlan 联表计划）</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <!-- Bean Searcher：参数驱动动态检索引擎（SpringSqlExecutor 默认感知 Spring 事务） -->
         <dependency>

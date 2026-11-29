@@ -5,25 +5,25 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-message</artifactId>
+    <artifactId>matrix-boot-starter-message</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-message</name>
     <description>消息通道：短信（sms4j 3.3.5 厂商配置化切换）+ 邮件，业务只面向 NotificationService</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <!-- 短信防刷复用 protection 的 AbuseGuard -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-protection</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-protection</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

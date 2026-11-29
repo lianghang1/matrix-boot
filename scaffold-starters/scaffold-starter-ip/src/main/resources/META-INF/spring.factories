@@ -1,1 +1,1 @@
-org.springframework.context.ApplicationListener=com.sfi.scaffold.starter.ip.IpRegionInitializer
+org.springframework.context.ApplicationListener=com.sfi.matrix.boot.starter.ip.IpRegionInitializer

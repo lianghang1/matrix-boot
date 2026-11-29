@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-security-token</artifactId>
+    <artifactId>matrix-boot-starter-security-token</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-security-token</name>
     <description>token 会话认证组件：不透明 token + Redis 会话（TTL/续期/踢人/同端互斥）+ 登录防刷 + 图形验证码</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security</artifactId>
         </dependency>
         <!-- 计算型验证码：仅引 hutool 单模块（版本走 scaffold-dependencies），不用 hutool-all -->
         <dependency>

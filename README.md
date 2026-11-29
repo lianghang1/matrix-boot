@@ -38,16 +38,16 @@ boot-scaffold/
 
 ```xml
 <parent>
-    <groupId>com.sfi.scaffold</groupId>
-    <artifactId>scaffold-parent</artifactId>
+    <groupId>com.sfi.matrix.boot</groupId>
+    <artifactId>matrix-boot-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
 </parent>
 ```
 
 ```xml
 <dependency>
-    <groupId>com.sfi.scaffold</groupId>
-    <artifactId>scaffold-starter-web</artifactId>
+    <groupId>com.sfi.matrix.boot</groupId>
+    <artifactId>matrix-boot-starter-web</artifactId>
 </dependency>
 ```
 

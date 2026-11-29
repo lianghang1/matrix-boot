@@ -5,25 +5,25 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-starters</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-starters</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>scaffold-starter-data-jpa</artifactId>
+    <artifactId>matrix-boot-starter-data-jpa</artifactId>
     <packaging>jar</packaging>
     <name>scaffold-starter-data-jpa</name>
     <description>JPA 封装：雪花 ID / 审计基类 / 乐观锁基类</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-common</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-common</artifactId>
         </dependency>
         <!-- BaseService.list/page/count 走 QueryUtilsX；query 不依赖 data-jpa，单向无环 -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-query</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-query</artifactId>
         </dependency>
         <dependency>
             <groupId>com.alibaba</groupId>
