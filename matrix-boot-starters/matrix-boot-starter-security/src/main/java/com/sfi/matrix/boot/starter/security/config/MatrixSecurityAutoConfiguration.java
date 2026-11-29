@@ -5,6 +5,7 @@ import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.common.util.ServletUtils;
 import com.sfi.matrix.boot.starter.security.anonymous.AnonymousScanner;
 import com.sfi.matrix.boot.starter.security.permission.PermissionChecker;
+import com.sfi.matrix.boot.starter.security.permission.RequirePermInterceptor;
 import com.sfi.matrix.boot.starter.security.permission.UrlPermissionInterceptor;
 import com.sfi.matrix.boot.starter.security.permission.UrlPermissionProvider;
 import com.sfi.matrix.boot.starter.security.security.MatrixSecurityCustomizer;
@@ -14,7 +15,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -39,7 +39,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  */
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+// 不用 Spring Security 原生 @PreAuthorize：方法级授权统一走 @RequirePerm 自定义切面，
+// 避免 GlobalMethodSecurity 的 CGLIB 代理（其 ObjectPostProcessor 为 final，高版本 JDK 下无法代理）
 @EnableConfigurationProperties(SecurityProperties.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class MatrixSecurityAutoConfiguration {
@@ -103,6 +104,16 @@ public class MatrixSecurityAutoConfiguration {
     }
 
     /**
+     * 方法级授权拦截器：@RequirePerm 权限标识裁决，与注解同模块内聚。
+     * 与 UrlPermissionInterceptor 同属 MVC 拦截器体系，无需 AOP。
+     */
+    @Bean
+    @ConditionalOnMissingBean(RequirePermInterceptor.class)
+    public RequirePermInterceptor requirePermInterceptor(PermissionChecker permissionChecker) {
+        return new RequirePermInterceptor(permissionChecker);
+    }
+
+    /**
      * URL 权限拦截器：认证之后按 URL + 方法匹配业务提供的规则做 any-of 校验。
      *
      * <p>{@link UrlPermissionProvider} 缺席时传 null，非严格模式下退化为「只认证不授权」，
@@ -122,11 +133,14 @@ public class MatrixSecurityAutoConfiguration {
     }
 
     @Bean
-    public WebMvcConfigurer urlPermissionInterceptorConfigurer(UrlPermissionInterceptor interceptor) {
+    public WebMvcConfigurer permissionInterceptorsConfigurer(
+            UrlPermissionInterceptor urlInterceptor, RequirePermInterceptor requirePermInterceptor) {
         return new WebMvcConfigurer() {
             @Override
             public void addInterceptors(InterceptorRegistry registry) {
-                registry.addInterceptor(interceptor).addPathPatterns("/**");
+                // @RequirePerm 注解鉴权为主，先裁决；URL 拦截器为过渡双保险，后裁决
+                registry.addInterceptor(requirePermInterceptor).addPathPatterns("/**");
+                registry.addInterceptor(urlInterceptor).addPathPatterns("/**");
             }
         };
     }

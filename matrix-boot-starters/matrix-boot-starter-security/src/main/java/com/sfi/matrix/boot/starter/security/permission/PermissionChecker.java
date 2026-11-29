@@ -33,7 +33,7 @@ public class PermissionChecker {
         return false;
     }
 
-    /** 强制要求权限：未登录抛 401，已登录无权抛 403（与注解路径同一文案）。 */
+    /** 强制要求任一权限：未登录抛 401，已登录无权抛 403（与注解路径同一文案）。 */
     public void require(String... permissions) {
         LoginUser user = LoginContext.currentOrNull();
         if (user == null) {
@@ -46,5 +46,19 @@ public class PermissionChecker {
         }
         throw BizException.of(GlobalErrorCode.FORBIDDEN, "权限不足，需要："
                 + Arrays.stream(permissions).collect(Collectors.joining(" 或 ")));
+    }
+
+    /** 强制要求全部权限：任一缺失即抛 403。 */
+    public void requireAll(String... permissions) {
+        LoginUser user = LoginContext.currentOrNull();
+        if (user == null) {
+            throw BizException.of(GlobalErrorCode.UNAUTHORIZED);
+        }
+        for (String permission : permissions) {
+            if (!user.hasPermission(permission)) {
+                throw BizException.of(GlobalErrorCode.FORBIDDEN,
+                        "权限不足，需要全部：" + Arrays.stream(permissions).collect(Collectors.joining(" 且 ")));
+            }
+        }
     }
 }
