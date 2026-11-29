@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.data.jpa;
 
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import com.sfi.matrix.boot.starter.data.jpa.id.Snowflake;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 雪花 ID 与审计持有器的单元测试。
  *
  * <p>验证雪花 ID 的唯一性、单实例内单调递增、不同 workerId 不冲突与非法节点
- * 标识快速失败，以及 {@code ScaffoldAuditorHolder} 的写入、读取与清理往返。</p>
+ * 标识快速失败，以及 {@code MatrixAuditorHolder} 的写入、读取与清理往返。</p>
  *
  * @author lianghang
  */
@@ -44,10 +44,10 @@ public class SnowflakeAndAuditTest {
 
     @Test
     public void auditorHolder_shouldRoundTrip() {
-        ScaffoldAuditorHolder.set("123456");
-        assertEquals("123456", ScaffoldAuditorHolder.get());
-        ScaffoldAuditorHolder.clear();
-        assertEquals(null, ScaffoldAuditorHolder.get());
+        MatrixAuditorHolder.set("123456");
+        assertEquals("123456", MatrixAuditorHolder.get());
+        MatrixAuditorHolder.clear();
+        assertEquals(null, MatrixAuditorHolder.get());
     }
 
     @Test

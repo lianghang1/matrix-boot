@@ -18,9 +18,9 @@ import java.util.List;
  *
  * @author lianghang
  */
-public class ScaffoldWebSocketHandler extends TextWebSocketHandler {
+public class MatrixWebSocketHandler extends TextWebSocketHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(ScaffoldWebSocketHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(MatrixWebSocketHandler.class);
 
     /** 握手后写入会话属性的账户键 */
     public static final String ATTR_ACCOUNT_ID = "matrix-boot.accountId";
@@ -28,7 +28,7 @@ public class ScaffoldWebSocketHandler extends TextWebSocketHandler {
     private final WsSessionRegistry registry;
     private final List<WsMessageListener> listeners;
 
-    public ScaffoldWebSocketHandler(WsSessionRegistry registry, List<WsMessageListener> listeners) {
+    public MatrixWebSocketHandler(WsSessionRegistry registry, List<WsMessageListener> listeners) {
         this.registry = registry;
         this.listeners = listeners == null ? java.util.Collections.<WsMessageListener>emptyList()
                 : listeners;

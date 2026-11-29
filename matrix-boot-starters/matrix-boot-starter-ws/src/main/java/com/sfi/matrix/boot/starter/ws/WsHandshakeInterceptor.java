@@ -59,7 +59,7 @@ public class WsHandshakeInterceptor implements HandshakeInterceptor {
             response.setStatusCode(org.springframework.http.HttpStatus.UNAUTHORIZED);
             return false;
         }
-        attributes.put(ScaffoldWebSocketHandler.ATTR_ACCOUNT_ID, session.getAccountId());
+        attributes.put(MatrixWebSocketHandler.ATTR_ACCOUNT_ID, session.getAccountId());
         return true;
     }
 

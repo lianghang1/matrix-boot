@@ -7,13 +7,13 @@ import com.sfi.matrix.boot.common.datascope.DataScopeKeys;
 import com.sfi.matrix.boot.common.exception.BizException;
 import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.common.util.JsonUtils;
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import org.springframework.util.ClassUtils;
 
 /**
  * 登录上下文——业务层获取当前身份的唯一入口。
  *
- * <p>底座使用阿里 TransmittableThreadLocal：@Async（TraceTaskDecorator）/ 自建线程池（经 core 的 ScaffoldExecutors 包装）
+ * <p>底座使用阿里 TransmittableThreadLocal：@Async（TraceTaskDecorator）/ 自建线程池（经 core 的 MatrixExecutors 包装）
  * 中照样取得到「提交那一刻」的身份，且不会串号。</p>
  *
  * <p>写入与清理由三条安全链的过滤器负责（finally 强制清理，防线程复用串号）；
@@ -26,7 +26,7 @@ public final class LoginContext {
     private static final TransmittableThreadLocal<LoginUser> HOLDER = new TransmittableThreadLocal<>();
 
     private static final boolean AUDITOR_PRESENT = ClassUtils.isPresent(
-            "com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder", LoginContext.class.getClassLoader());
+            "com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder", LoginContext.class.getClassLoader());
 
     private LoginContext() {
     }
@@ -96,13 +96,13 @@ public final class LoginContext {
     /** 同步审计人（data-jpa 在场时 createBy/updateBy 自动填充）；JPA 缺席时静默跳过 */
     private static void syncAuditor(LoginUser user) {
         if (AUDITOR_PRESENT) {
-            ScaffoldAuditorHolder.set(String.valueOf(user.getAccountId()));
+            MatrixAuditorHolder.set(String.valueOf(user.getAccountId()));
         }
     }
 
     private static void clearAuditor() {
         if (AUDITOR_PRESENT) {
-            ScaffoldAuditorHolder.clear();
+            MatrixAuditorHolder.clear();
         }
     }
 

@@ -13,7 +13,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.sfi.matrix.boot.starter.data.jpa.config.DataJpaAutoConfiguration;
-import com.sfi.matrix.boot.starter.security.security.ScaffoldSecurityCustomizer;
+import com.sfi.matrix.boot.starter.security.security.MatrixSecurityCustomizer;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,8 +33,8 @@ class SecurityPermitAndCustomizerTest {
     @Import({SecurityTestApp.PingController.class, SecurityTestApp.OpenController.class})
     static class App {
         @Bean
-        ScaffoldSecurityCustomizer projectRule() {
-            return new ScaffoldSecurityCustomizer() {
+        MatrixSecurityCustomizer projectRule() {
+            return new MatrixSecurityCustomizer() {
                 @Override
                 public void customize(HttpSecurity http) throws Exception {
                     http.authorizeRequests().antMatchers("/custom/**").permitAll();

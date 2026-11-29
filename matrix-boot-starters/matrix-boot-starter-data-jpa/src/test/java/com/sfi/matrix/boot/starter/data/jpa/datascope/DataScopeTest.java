@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.data.jpa.datascope;
 
 import com.sfi.matrix.boot.common.datascope.DataScopeType;
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class DataScopeTest {
 
     @AfterEach
     void clearAuditor() {
-        ScaffoldAuditorHolder.clear();
+        MatrixAuditorHolder.clear();
     }
 
     @BeforeEach
@@ -55,13 +55,13 @@ class DataScopeTest {
         seed("alice");
         seed("bob");
 
-        ScaffoldAuditorHolder.set("alice");
+        MatrixAuditorHolder.set("alice");
         List<ScopedRecord> visible = scopedService.listSelf();
 
         assertThat(visible).hasSize(1)
                 .allSatisfy(r -> assertThat(r.getCreateBy()).isEqualTo("alice"));
 
-        ScaffoldAuditorHolder.set("bob");
+        MatrixAuditorHolder.set("bob");
         assertThat(scopedService.listSelf()).hasSize(1)
                 .allSatisfy(r -> assertThat(r.getCreateBy()).isEqualTo("bob"));
     }
@@ -72,7 +72,7 @@ class DataScopeTest {
         seed("alice");
         seed("bob");
 
-        ScaffoldAuditorHolder.set("alice");
+        MatrixAuditorHolder.set("alice");
         assertThat(scopedService.listAll()).hasSize(2);
     }
 
@@ -81,7 +81,7 @@ class DataScopeTest {
     void entitiesWithoutFilterAnnotationShouldStayVisible() {
         seed("alice");
         seed("bob");
-        ScaffoldAuditorHolder.set("alice");
+        MatrixAuditorHolder.set("alice");
         unfilteredRepository.save(new UnfilteredRecord("公开数据-1"));
         unfilteredRepository.save(new UnfilteredRecord("公开数据-2"));
         unfilteredRepository.flush();
@@ -94,7 +94,7 @@ class DataScopeTest {
 
     @Test
     void selfScopeWithoutLoginShouldFailClosed() {
-        // 故意不写入 ScaffoldAuditorHolder
+        // 故意不写入 MatrixAuditorHolder
         assertThatThrownBy(() -> scopedService.listSelfInTx())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("登录态");
@@ -104,7 +104,7 @@ class DataScopeTest {
     void selfScopeWithoutOuterTransactionShouldAutoStartTx() {
         seed("alice");
         seed("bob");
-        ScaffoldAuditorHolder.set("alice");
+        MatrixAuditorHolder.set("alice");
         // 方法与调用方都没有 @Transactional：切面自动开事务，Filter 照样贯穿全部查询
         List<ScopedRecord> visible = scopedService.listSelfWithoutTx();
         assertThat(visible).hasSize(1)
@@ -112,7 +112,7 @@ class DataScopeTest {
     }
 
     private void seed(String creator) {
-        ScaffoldAuditorHolder.set(creator);
+        MatrixAuditorHolder.set(creator);
         scopedRepository.save(new ScopedRecord("数据-of-" + creator));
         scopedRepository.flush();
     }

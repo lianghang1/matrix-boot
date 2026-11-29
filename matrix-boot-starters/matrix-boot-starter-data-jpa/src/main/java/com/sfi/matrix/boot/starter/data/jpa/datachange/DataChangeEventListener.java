@@ -2,7 +2,7 @@ package com.sfi.matrix.boot.starter.data.jpa.datachange;
 
 import com.sfi.matrix.boot.common.constant.TraceConstants;
 import com.sfi.matrix.boot.common.event.EventOps;
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import org.hibernate.collection.spi.PersistentCollection;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.event.service.spi.EventListenerRegistry;
@@ -193,7 +193,7 @@ public class DataChangeEventListener implements PostCommitInsertEventListener,
         String businessName = annotation.value().isEmpty()
                 ? "" : annotation.value();
         EventOps.publish(new DataChangedEvent(businessName, tableName, String.valueOf(id),
-                type, changes, ScaffoldAuditorHolder.get(), MDC.get(TraceConstants.TRACE_ID_KEY),
+                type, changes, MatrixAuditorHolder.get(), MDC.get(TraceConstants.TRACE_ID_KEY),
                 LocalDateTime.now()));
     }
 

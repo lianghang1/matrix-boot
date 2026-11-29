@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.http;
 /**
  * HTTP 客户端配置（纯 Java，无 Spring 依赖）。
  *
- * <p>业务自行 new 一个 {@link ScaffoldHttpClient} 并复用；配置通过本对象
+ * <p>业务自行 new 一个 {@link MatrixHttpClient} 并复用；配置通过本对象
  * 构造传入，不再读 yml、不注册 Bean。默认值即Reasonable Defaults，
  * 需要调整时用 setter 覆盖。</p>
  *

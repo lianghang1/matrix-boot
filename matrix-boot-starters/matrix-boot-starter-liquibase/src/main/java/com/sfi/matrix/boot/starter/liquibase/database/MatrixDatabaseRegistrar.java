@@ -25,11 +25,11 @@ import java.util.Set;
  * <p>只在声明了对应类型时注册；自定义实现按独立 shortName 分组且只认国产库连接，
  * 对主流库的官方自识别零干扰。
  */
-public final class ScaffoldDatabaseRegistrar {
+public final class MatrixDatabaseRegistrar {
 
-    private static final Logger log = LoggerFactory.getLogger(ScaffoldDatabaseRegistrar.class);
+    private static final Logger log = LoggerFactory.getLogger(MatrixDatabaseRegistrar.class);
 
-    private ScaffoldDatabaseRegistrar() {
+    private MatrixDatabaseRegistrar() {
     }
 
     /** 按 Environment 中的类型声明注册（幂等：同类已注册则跳过）。 */

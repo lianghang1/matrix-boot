@@ -9,7 +9,7 @@ import com.google.common.base.CaseFormat;
  * <p>为什么继承而不是直接用 lang3：统一 import 入口——团队判空/取默认值/驼峰转换
  * 只 import 本类一个来源，杜绝「同一件事四个 import」（JDK/Spring/lang3/hutool 各来一个）
  * 的风格漂移。import 唯一性由 ArchUnit 规则强制（见 matrix-boot-starter-test 的
- * {@code ScaffoldArchRules}），违规构建失败。</p>
+ * {@code MatrixArchRules}），违规构建失败。</p>
  *
  * <p>已知代价（接受）：IDE 点进静态方法跳转的是 lang3 源码，类名显示为本类；
  * 本类与 lang3 同名，跨项目 review 时注意 import 来源——但 ArchUnit 保证脚手架内

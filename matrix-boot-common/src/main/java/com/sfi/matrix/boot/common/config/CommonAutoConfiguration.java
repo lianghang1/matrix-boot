@@ -35,11 +35,11 @@ public class CommonAutoConfiguration {
      * <p>排查「配置没生效」的第一入口。</p>
      */
     @Bean
-    public ApplicationListener<ApplicationReadyEvent> scaffoldStartupReport() {
+    public ApplicationListener<ApplicationReadyEvent> matrixStartupReport() {
         return event -> {
             Environment env = event.getApplicationContext().getEnvironment();
             Logger log = LoggerFactory.getLogger("matrix-boot.startup");
-            log.info("[scaffold] 应用就绪 —— app={}, profiles={}",
+            log.info("[matrix] 应用就绪 —— app={}, profiles={}",
                     env.getProperty("spring.application.name", "unnamed"),
                     Arrays.toString(env.getActiveProfiles()));
             reportIfPresent(log, env, "matrix-boot.security.mode", "安全模式");
@@ -48,7 +48,7 @@ public class CommonAutoConfiguration {
             reportIfPresent(log, env, "matrix-boot.push.enabled", "SSE 推送");
             reportIfPresent(log, env, "matrix-boot.ws.enabled", "WebSocket");
             reportIfPresent(log, env, "matrix-boot.data.worker-id", "雪花 worker-id");
-            log.info("[scaffold] 配置项总表见 README");
+            log.info("[matrix] 配置项总表见 README");
         };
     }
 
@@ -56,7 +56,7 @@ public class CommonAutoConfiguration {
     private void reportIfPresent(Logger log, Environment env, String key, String label) {
         String value = env.getProperty(key);
         if (value != null && !value.isEmpty()) {
-            log.info("[scaffold]   {} = {}", label, value);
+            log.info("[matrix]   {} = {}", label, value);
         }
     }
 }

@@ -87,7 +87,7 @@
             <artifactId>easyexcel</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- 阿里 TTL：线程池上下文透传底座（ScaffoldExecutors 包装，LoginContext/审计人/traceId 全走它） -->
+        <!-- 阿里 TTL：线程池上下文透传底座（MatrixExecutors 包装，LoginContext/审计人/traceId 全走它） -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>transmittable-thread-local</artifactId>

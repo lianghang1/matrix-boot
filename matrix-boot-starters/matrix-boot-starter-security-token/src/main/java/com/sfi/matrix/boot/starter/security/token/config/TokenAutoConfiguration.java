@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.security.token.config;
 
-import com.sfi.matrix.boot.starter.security.security.ScaffoldSecurityCustomizer;
+import com.sfi.matrix.boot.starter.security.security.MatrixSecurityCustomizer;
 import com.sfi.matrix.boot.starter.security.token.RedisTokenService;
 import com.sfi.matrix.boot.starter.security.token.TokenService;
 import com.sfi.matrix.boot.starter.security.token.filter.TokenAuthenticationFilter;
@@ -59,8 +59,8 @@ public class TokenAutoConfiguration {
 
     /** 认证过滤器经 Customizer 挂进边界链（链内匿名/白名单路径不受影响）。 */
     @Bean
-    public ScaffoldSecurityCustomizer tokenAuthenticationCustomizer(TokenService tokenService) {
-        return new ScaffoldSecurityCustomizer() {
+    public MatrixSecurityCustomizer tokenAuthenticationCustomizer(TokenService tokenService) {
+        return new MatrixSecurityCustomizer() {
             @Override
             public void customize(HttpSecurity http) throws Exception {
                 http.addFilterBefore(

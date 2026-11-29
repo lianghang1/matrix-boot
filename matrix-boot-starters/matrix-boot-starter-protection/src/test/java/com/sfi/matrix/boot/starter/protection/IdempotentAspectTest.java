@@ -153,7 +153,7 @@ class IdempotentAspectTest {
 
         ArgumentCaptor<String> key = ArgumentCaptor.forClass(String.class);
         verify(valueOps).setIfAbsent(key.capture(), anyString(), eq(Duration.ofSeconds(10)));
-        assertEquals("scaffold:idempotent:pay:777", key.getValue());
+        assertEquals("matrix:idempotent:pay:777", key.getValue());
     }
 
     @Test

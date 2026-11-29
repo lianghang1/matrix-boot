@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class BeanSearcherParamDefaults implements EnvironmentPostProcessor {
 
-    static final String PROPERTY_SOURCE_NAME = "scaffoldQueryBeanSearcherDefaults";
+    static final String PROPERTY_SOURCE_NAME = "matrixQueryBeanSearcherDefaults";
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {

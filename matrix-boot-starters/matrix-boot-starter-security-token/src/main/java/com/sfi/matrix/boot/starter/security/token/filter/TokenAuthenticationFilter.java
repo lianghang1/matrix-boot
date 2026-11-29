@@ -15,7 +15,7 @@ import java.io.IOException;
  * token 会话认证过滤器：请求携带有效 token 则装入登录上下文，
  * 无 token / token 无效一律静默继续链（授权段裁决，匿名路径与 token 校验解耦）。
  *
- * <p>经 {@code ScaffoldSecurityCustomizer} 挂进边界链；finally 强制清理上下文，
+ * <p>经 {@code MatrixSecurityCustomizer} 挂进边界链；finally 强制清理上下文，
  * 防线程复用串号——认证态的生命周期严格限定在单次请求内。</p>
  *
  * @author lianghang

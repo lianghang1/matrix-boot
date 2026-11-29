@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.test.extension;
 
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import com.sfi.matrix.boot.starter.test.annotation.WithAuditor;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -19,19 +19,19 @@ import java.lang.reflect.Method;
  */
 public class AuditorExtension implements BeforeEachCallback, AfterEachCallback {
 
-    private static final String KEY = "scaffoldAuditor";
+    private static final String KEY = "matrixAuditor";
 
     @Override
     public void beforeEach(ExtensionContext context) {
         WithAuditor annotation = resolve(context);
         String auditor = annotation == null ? "tester" : annotation.value();
         context.getStore(ExtensionContext.Namespace.GLOBAL).put(KEY, auditor);
-        ScaffoldAuditorHolder.set(auditor);
+        MatrixAuditorHolder.set(auditor);
     }
 
     @Override
     public void afterEach(ExtensionContext context) {
-        ScaffoldAuditorHolder.clear();
+        MatrixAuditorHolder.clear();
     }
 
     private WithAuditor resolve(ExtensionContext context) {

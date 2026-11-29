@@ -12,7 +12,7 @@ import java.util.Deque;
  * 切面按「进入 push / 退出 pop」配对操作，嵌套调用各自恢复上一层的数据源，
  * 最外层退出后栈清空、路由回落默认主库。</p>
  *
- * <p>TTL 底座：经 ScaffoldExecutors 包装的线程池 / @Async 装饰器中照样取得到
+ * <p>TTL 底座：经 MatrixExecutors 包装的线程池 / @Async 装饰器中照样取得到
  * 「提交那一刻」的数据源 key，异步场景路由意图不丢失。</p>
  *
  * @author lianghang

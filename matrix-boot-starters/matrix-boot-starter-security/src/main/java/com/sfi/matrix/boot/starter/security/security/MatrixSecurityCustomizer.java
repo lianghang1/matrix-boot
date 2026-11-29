@@ -13,7 +13,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
  * @author lianghang
  */
 @FunctionalInterface
-public interface ScaffoldSecurityCustomizer {
+public interface MatrixSecurityCustomizer {
 
     void customize(HttpSecurity http) throws Exception;
 }

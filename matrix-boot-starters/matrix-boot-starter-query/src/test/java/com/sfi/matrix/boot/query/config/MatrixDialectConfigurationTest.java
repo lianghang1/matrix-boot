@@ -10,22 +10,22 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * {@link ScaffoldDialectConfiguration} 三态优先级测试：
+ * {@link MatrixDialectConfiguration} 三态优先级测试：
  * 用户自定义 Dialect Bean &gt; 脚手架按 db-type 派生 &gt; BS 默认（bean-searcher.sql.dialect）。
  *
  * @author lianghang
  */
-class ScaffoldDialectConfigurationTest {
+class MatrixDialectConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(ScaffoldDialectConfiguration.class,
+            .withConfiguration(AutoConfigurations.of(MatrixDialectConfiguration.class,
                     BeanSearcherAutoConfiguration.class));
 
     @Test
     void noDeclarationKeepsBeanSearcherDefault() {
         runner.run(ctx -> {
             assertThat(ctx).doesNotHaveBean("databaseDialect");
-            assertThat(ctx).doesNotHaveBean("scaffoldDynamicDialectSupport");
+            assertThat(ctx).doesNotHaveBean("matrixDynamicDialectSupport");
             // BS 默认方言接管（MySQL）
             assertThat(ctx.getBean("dialect")).isInstanceOf(MySqlDialect.class);
         });
@@ -41,7 +41,7 @@ class ScaffoldDialectConfigurationTest {
                     assertThat(ctx.getBean("databaseDialect")).isInstanceOf(PostgreSqlDialect.class);
                     assertThat(ctx).doesNotHaveBean("dialect");
                     // 动态方言支撑器同步注册
-                    assertThat(ctx).hasBean("scaffoldDynamicDialectSupport");
+                    assertThat(ctx).hasBean("matrixDynamicDialectSupport");
                 });
     }
 

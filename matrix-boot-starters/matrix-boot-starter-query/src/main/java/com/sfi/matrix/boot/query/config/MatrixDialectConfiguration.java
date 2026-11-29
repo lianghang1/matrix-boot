@@ -45,9 +45,9 @@ import java.util.Set;
  * @author lianghang
  */
 @AutoConfiguration(before = BeanSearcherAutoConfiguration.class)
-public class ScaffoldDialectConfiguration {
+public class MatrixDialectConfiguration {
 
-    private static final Logger log = LoggerFactory.getLogger(ScaffoldDialectConfiguration.class);
+    private static final Logger log = LoggerFactory.getLogger(MatrixDialectConfiguration.class);
 
     @Bean
     @ConditionalOnMissingBean(Dialect.class)
@@ -90,7 +90,7 @@ public class ScaffoldDialectConfiguration {
     @ConditionalOnMissingBean(DynamicDialectSupport.class)
     @Order(Ordered.LOWEST_PRECEDENCE / 2)
     @Conditional(DatabaseTypes.DeclaredCondition.class)
-    public DynamicDialectSupport scaffoldDynamicDialectSupport() {
+    public DynamicDialectSupport matrixDynamicDialectSupport() {
         return new DynamicDialectSupport();
     }
 

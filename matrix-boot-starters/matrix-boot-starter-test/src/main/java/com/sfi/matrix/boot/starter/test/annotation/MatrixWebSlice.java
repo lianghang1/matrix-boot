@@ -13,7 +13,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Web 测试切片：只装配「被测 Controller + scaffold-web 横切层」的轻量 MockMvc 环境。
+ * Web 测试切片：只装配「被测 Controller + matrix-web 横切层」的轻量 MockMvc 环境。
  *
  * <p>比 {@code @SpringBootTest} 全量启动快一个量级，且不需要数据库/Redis：
  * 通过 {@link ImportAutoConfiguration} 精确导入 starter-web 的自动装配，
@@ -21,7 +21,7 @@ import java.lang.annotation.Target;
  * 统一异常响应（业务码双轨）、Long 转字符串等 Jackson 规约，无需再手写
  * {@code MockMvcBuilders.standaloneSetup} 样板。</p>
  *
- * <p>用法：{@code @ScaffoldWebSlice(controllers = DemoController.class)}，
+ * <p>用法：{@code @MatrixWebSlice(controllers = DemoController.class)}，
  * 测试类内直接 {@code @Autowired MockMvc}。需要测试类可发现的
  * {@code @SpringBootConfiguration}（业务方即应用主类，测试模块内用嵌套静态类）。</p>
  *
@@ -33,7 +33,7 @@ import java.lang.annotation.Target;
 @Inherited
 @WebMvcTest
 @ImportAutoConfiguration(WebAutoConfiguration.class)
-public @interface ScaffoldWebSlice {
+public @interface MatrixWebSlice {
 
     /**
      * 被测 Controller，语义与 {@link WebMvcTest#controllers()} 一致；

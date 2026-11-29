@@ -29,13 +29,13 @@ import static org.mockito.Mockito.when;
  * 自动装配行为：未配置零 Bean / 条件激活 / 组装归属 / 缺路由数据源 fail-fast，
  * 以及 Environment 声明解析链。
  */
-class ScaffoldLiquibaseAutoConfigurationTest {
+class MatrixLiquibaseAutoConfigurationTest {
 
     private static final String CL_CEMETERY = "classpath:db/cemetery.yaml";
     private static final String CL_MASTER = "classpath:db/master.yaml";
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(ScaffoldLiquibaseAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(MatrixLiquibaseAutoConfiguration.class));
 
     // ---- 条件与退让 ----
 
@@ -76,7 +76,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
         changelogs.put("cemetery", CL_CEMETERY);
 
         Map<String, SpringLiquibase> built = new HashMap<>();
-        for (SpringLiquibase lb : ScaffoldLiquibaseAutoConfiguration.buildSpringLiquibases(routing, changelogs)) {
+        for (SpringLiquibase lb : MatrixLiquibaseAutoConfiguration.buildSpringLiquibases(routing, changelogs)) {
             built.put(lb.getChangeLog(), lb);
         }
 
@@ -94,7 +94,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
         changelogs.put("cemetery", CL_CEMETERY);
 
         org.assertj.core.api.Assertions.assertThatIllegalStateException()
-                .isThrownBy(() -> ScaffoldLiquibaseAutoConfiguration.buildSpringLiquibases(routing, changelogs))
+                .isThrownBy(() -> MatrixLiquibaseAutoConfiguration.buildSpringLiquibases(routing, changelogs))
                 .withMessageContaining("cemetery");
     }
 
@@ -129,7 +129,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
 
     private final ApplicationContextRunner officialRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(
-                    ScaffoldLiquibaseAutoConfiguration.class, LiquibaseAutoConfiguration.class));
+                    MatrixLiquibaseAutoConfiguration.class, LiquibaseAutoConfiguration.class));
 
     @Test
     void officialLiquibaseBacksOffAndMigrationsRunOnEachDatabase() {
@@ -146,7 +146,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
                     // runner 以 SpringLiquibase 子类注册，官方 @ConditionalOnMissingBean 退让，
                     // 容器中 SpringLiquibase 类型只有 runner 本体，官方默认路径抢跑不复存在
                     assertThat(context.getBeansOfType(SpringLiquibase.class)).hasSize(1);
-                    assertThat(context).hasBean("scaffoldLiquibaseRunner");
+                    assertThat(context).hasBean("matrixLiquibaseRunner");
                     // 两个库的真实迁移均已执行
                     assertThat(tableExists(master, "T_MASTER")).isTrue();
                     assertThat(tableExists(cemetery, "T_CEMETERY")).isTrue();
@@ -166,7 +166,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
                     assertThat(context).hasNotFailed();
                     assertThat(context.getBeanFactory()
                             .getBeanDefinition("entityManagerFactory").getDependsOn())
-                            .contains("scaffoldLiquibaseRunner");
+                            .contains("matrixLiquibaseRunner");
                 });
     }
 
@@ -187,7 +187,7 @@ class ScaffoldLiquibaseAutoConfigurationTest {
                         "matrix-boot.datasource.dynamic.datasources.master.liquibase.change-log=classpath:db/test/master.xml")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(context).doesNotHaveBean("scaffoldLiquibaseRunner");
+                    assertThat(context).doesNotHaveBean("matrixLiquibaseRunner");
                     assertThat(context.getBeanFactory()
                             .getBeanDefinition("entityManagerFactory").getDependsOn())
                             .isNull();

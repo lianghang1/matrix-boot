@@ -7,10 +7,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * <p>两组池，均可按需覆盖：</p>
  * <ul>
- *   <li>{@code biz}——框架预置的业务并行池 {@code scaffoldBizExecutor}，业务方法内
+ *   <li>{@code biz}——框架预置的业务并行池 {@code matrixBizExecutor}，业务方法内
  *       需要多线程时直接注入使用（TTL 上下文与 MDC traceId 自动透传）；
  *       业务定义同名 Bean 即整体接管本配置；</li>
- *   <li>{@code async}——框架预置的 {@code @Async} 专属池 {@code scaffoldAsyncExecutor}，
+ *   <li>{@code async}——框架预置的 {@code @Async} 专属池 {@code matrixAsyncExecutor}，
  *       经 AsyncConfigurer 显式指定。不依赖 Boot 默认 applicationTaskExecutor——后者
  *       只要 classpath 出现任意 Executor Bean 就会退避，依赖它等于依赖装配顺序。
  *       业务定义同名 Bean 即整体接管本配置。</li>
@@ -58,7 +58,7 @@ public class BizExecutorProperties {
         private int queueCapacity = 1000;
 
         /** 线程名前缀，日志排查必备。 */
-        private String namePrefix = "scaffold-biz-";
+        private String namePrefix = "matrix-biz-";
 
         /** 优雅关闭：等待任务完成的最长秒数。 */
         private int awaitTerminationSeconds = 30;
@@ -124,7 +124,7 @@ public class BizExecutorProperties {
         private int queueCapacity = 1000;
 
         /** 线程名前缀。 */
-        private String namePrefix = "scaffold-async-";
+        private String namePrefix = "matrix-async-";
 
         /** 优雅关闭：等待任务完成的最长秒数。 */
         private int awaitTerminationSeconds = 30;

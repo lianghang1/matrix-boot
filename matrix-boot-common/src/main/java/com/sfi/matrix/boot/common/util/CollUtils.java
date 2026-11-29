@@ -17,7 +17,7 @@ import java.util.Set;
  *
  * <p>为什么不继承：guava 的工具类全是 final + 私有构造，技术上不可继承；
  * 且集合底座有两个来源（Spring/guava），单继承也装不下。组合门面是集合域唯一可行的
- * 统一入口形态。import 唯一性由 ArchUnit 规则强制（{@code ScaffoldArchRules}）。</p>
+ * 统一入口形态。import 唯一性由 ArchUnit 规则强制（{@code MatrixArchRules}）。</p>
  *
  * <p>使用边界：本类覆盖 80% 高频操作；guava 的高级结构
  * （BiMap/Multimap/Table/Range）直接 import guava 原生类使用，门面不转发。</p>

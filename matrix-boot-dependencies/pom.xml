@@ -293,7 +293,7 @@
                 <version>${scala-library.version}</version>
             </dependency>
 
-            <!-- ArchUnit：架构规约测试（import 唯一性强制），starter-test 提供 ScaffoldArchRules -->
+            <!-- ArchUnit：架构规约测试（import 唯一性强制），starter-test 提供 MatrixArchRules -->
             <dependency>
                 <groupId>com.tngtech.archunit</groupId>
                 <artifactId>archunit</artifactId>

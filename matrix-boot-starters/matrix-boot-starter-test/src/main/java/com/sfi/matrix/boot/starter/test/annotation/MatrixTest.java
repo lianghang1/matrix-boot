@@ -28,5 +28,5 @@ import java.lang.annotation.Target;
 @Documented
 @Inherited
 @ExtendWith(SpringExtension.class)
-public @interface ScaffoldTest {
+public @interface MatrixTest {
 }

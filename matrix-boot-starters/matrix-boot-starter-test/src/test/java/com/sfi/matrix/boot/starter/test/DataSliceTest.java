@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.test;
 
-import com.sfi.matrix.boot.starter.test.annotation.ScaffoldDataSlice;
+import com.sfi.matrix.boot.starter.test.annotation.MatrixDataSlice;
 import com.sfi.matrix.boot.starter.test.annotation.WithAuditor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code @ScaffoldDataSlice} 切片自证测试：验证 H2 内存库 + 雪花 ID + 审计人
+ * {@code @MatrixDataSlice} 切片自证测试：验证 H2 内存库 + 雪花 ID + 审计人
  * 注入一条龙可用，业务方数据层测试不再需要搭环境。
  *
  * @author lianghang
  */
-@ScaffoldDataSlice
+@MatrixDataSlice
 @WithAuditor("tester")
 class DataSliceTest {
 

@@ -61,7 +61,7 @@ class FullFeatureTest {
      */
     @Test
     void testFullFeaturePlanMeta() {
-        cn.zhxu.bs.BeanMeta<?> meta = new com.sfi.matrix.boot.query.plan.ScaffoldMetaResolver(
+        cn.zhxu.bs.BeanMeta<?> meta = new com.sfi.matrix.boot.query.plan.MatrixMetaResolver(
                 new cn.zhxu.bs.implement.DefaultMetaResolver()).resolve(FullFeaturePlan.class);
 
         String tables = meta.getTableSnippet().getSql();

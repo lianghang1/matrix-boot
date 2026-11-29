@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 /** 按声明注册：声明才注册、未声明不注册、达梦扩展缺失只 WARN 不阻塞。 */
-class ScaffoldDatabaseRegistrarTest {
+class MatrixDatabaseRegistrarTest {
 
     @AfterEach
     void resetFactory() {
@@ -33,7 +33,7 @@ class ScaffoldDatabaseRegistrarTest {
 
         MockEnvironment env = new MockEnvironment();
         env.setProperty("matrix-boot.database.db-type", "KINGBASE");
-        ScaffoldDatabaseRegistrar.registerForDeclarations(env);
+        MatrixDatabaseRegistrar.registerForDeclarations(env);
 
         assertThat(registeredClasses()).contains(KingbaseDatabase.class.getName());
         assertThat(registeredClasses()).doesNotContain(OpenGaussDatabase.class.getName());
@@ -44,7 +44,7 @@ class ScaffoldDatabaseRegistrarTest {
         MockEnvironment env = new MockEnvironment();
         env.setProperty("matrix-boot.datasource.dynamic.datasources.og.db-type", "GAUSS");
         env.setProperty("matrix-boot.datasource.dynamic.datasources.ob.db-type", "OCEANBASE");
-        ScaffoldDatabaseRegistrar.registerForDeclarations(env);
+        MatrixDatabaseRegistrar.registerForDeclarations(env);
 
         assertThat(registeredClasses())
                 .contains(OpenGaussDatabase.class.getName(), OceanBaseDatabase.class.getName());
@@ -54,8 +54,8 @@ class ScaffoldDatabaseRegistrarTest {
     void registerOnceIsIdempotent() {
         MockEnvironment env = new MockEnvironment();
         env.setProperty("matrix-boot.database.db-type", "KINGBASE");
-        ScaffoldDatabaseRegistrar.registerForDeclarations(env);
-        ScaffoldDatabaseRegistrar.registerForDeclarations(env);
+        MatrixDatabaseRegistrar.registerForDeclarations(env);
+        MatrixDatabaseRegistrar.registerForDeclarations(env);
 
         long count = registeredClasses().stream()
                 .filter(KingbaseDatabase.class.getName()::equals)
@@ -65,7 +65,7 @@ class ScaffoldDatabaseRegistrarTest {
 
     @Test
     void doesNothingWithoutDeclarations() {
-        ScaffoldDatabaseRegistrar.registerForDeclarations(new MockEnvironment());
+        MatrixDatabaseRegistrar.registerForDeclarations(new MockEnvironment());
         assertThat(registeredClasses())
                 .doesNotContain(KingbaseDatabase.class.getName(),
                         OpenGaussDatabase.class.getName(),
@@ -76,7 +76,7 @@ class ScaffoldDatabaseRegistrarTest {
     void damengWithoutExtensionOnlyWarns() {
         MockEnvironment env = new MockEnvironment();
         env.setProperty("matrix-boot.database.db-type", DatabaseType.DAMENG.name());
-        assertThatCode(() -> ScaffoldDatabaseRegistrar.registerForDeclarations(env)).doesNotThrowAnyException();
+        assertThatCode(() -> MatrixDatabaseRegistrar.registerForDeclarations(env)).doesNotThrowAnyException();
         assertThat(registeredClasses()).doesNotContain(KingbaseDatabase.class.getName());
     }
 }

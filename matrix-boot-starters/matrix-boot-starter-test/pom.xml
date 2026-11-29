@@ -13,7 +13,7 @@
     <artifactId>matrix-boot-starter-test</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-test</name>
-    <description>统一测试底座：@ScaffoldTest 组合注解 / Web 与 Data 测试切片 / MockMvc JSON 助手 / @WithAuditor 审计人扩展</description>
+    <description>统一测试底座：@MatrixTest 组合注解 / Web 与 Data 测试切片 / MockMvc JSON 助手 / @WithAuditor 审计人扩展</description>
 
     <dependencies>
         <dependency>
@@ -32,7 +32,7 @@
             <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
 
-        <!-- 架构规约测试（ScaffoldArchRules 的 import 唯一性强制），版本 BOM 锁定 -->
+        <!-- 架构规约测试（MatrixArchRules 的 import 唯一性强制），版本 BOM 锁定 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit</artifactId>
@@ -47,7 +47,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- 切片按需引入：仅使用 @ScaffoldWebSlice / @ScaffoldDataSlice 时才真正加载以下类型 -->
+        <!-- 切片按需引入：仅使用 @MatrixWebSlice / @MatrixDataSlice 时才真正加载以下类型 -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-web</artifactId>

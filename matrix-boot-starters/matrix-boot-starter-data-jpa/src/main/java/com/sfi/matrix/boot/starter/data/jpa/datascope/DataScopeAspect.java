@@ -3,7 +3,7 @@ package com.sfi.matrix.boot.starter.data.jpa.datascope;
 import com.sfi.matrix.boot.common.datascope.DataScopeDecision;
 import com.sfi.matrix.boot.common.datascope.DataScopeHolder;
 import com.sfi.matrix.boot.common.datascope.DataScopeType;
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -45,8 +45,8 @@ import javax.persistence.PersistenceContext;
 public class DataScopeAspect {
 
     /** 与 BaseEntity 上 @FilterDef 同名；实体以 @Filter(name=...) 白名单式加入。 */
-    public static final String FILTER_SELF = "scaffold_data_scope_self";
-    public static final String FILTER_DEPT = "scaffold_data_scope_dept";
+    public static final String FILTER_SELF = "matrix_data_scope_self";
+    public static final String FILTER_DEPT = "matrix_data_scope_dept";
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -87,17 +87,17 @@ public class DataScopeAspect {
             return point.proceed();
         }
         // 静态模式当前仅 SELF 档由 Hibernate Filter 支撑；部门档走动态决策
-        String owner = ScaffoldAuditorHolder.get();
+        String owner = MatrixAuditorHolder.get();
         if (owner == null || owner.isEmpty()) {
             throw new IllegalStateException(
-                    "@DataScope(SELF) 需要登录态（ScaffoldAuditorHolder 未写入），拒绝执行以防越权");
+                    "@DataScope(SELF) 需要登录态（MatrixAuditorHolder 未写入），拒绝执行以防越权");
         }
         return inTransaction(() -> withSelfFilter(point, owner));
     }
 
     /** 动态决策模式：按归约结果启用 self / dept filter。 */
     private Object applyDynamic(ProceedingJoinPoint point, DataScopeDecision decision) throws Throwable {
-        String owner = decision.isSelf() ? ScaffoldAuditorHolder.get() : null;
+        String owner = decision.isSelf() ? MatrixAuditorHolder.get() : null;
         boolean hasSelf = decision.isSelf() && owner != null && !owner.isEmpty();
         boolean hasDept = !decision.getDeptIds().isEmpty();
         if (!hasSelf && !hasDept) {

@@ -37,7 +37,7 @@ class TwoLevelCacheTest {
     private ValueOperations<String, String> valueOps;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private TwoLevelCacheManager manager;
-    private static final String PREFIX = "scaffold:cache:";
+    private static final String PREFIX = "matrix:cache:";
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -46,7 +46,7 @@ class TwoLevelCacheTest {
         valueOps = mock(ValueOperations.class);
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
         manager = new TwoLevelCacheManager(Caffeine.newBuilder().build(), redisTemplate,
-                objectMapper, "scaffold:cache:", Duration.ofSeconds(60));
+                objectMapper, "matrix:cache:", Duration.ofSeconds(60));
     }
 
     @Test
@@ -155,7 +155,7 @@ class TwoLevelCacheTest {
 
         // 模拟另一实例：全新 L1，直接走 L2 命中
         TwoLevelCacheManager reader = new TwoLevelCacheManager(Caffeine.newBuilder().build(),
-                redisTemplate, objectMapper, "scaffold:cache:", Duration.ofSeconds(60));
+                redisTemplate, objectMapper, "matrix:cache:", Duration.ofSeconds(60));
         when(valueOps.get(PREFIX + "typed:p1")).thenReturn(json.getValue());
         Object value = reader.getCache("typed").get("p1").get();
 

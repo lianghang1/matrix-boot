@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.query;
 
 import cn.zhxu.bs.BeanMeta;
-import com.sfi.matrix.boot.query.plan.ScaffoldMetaResolver;
+import com.sfi.matrix.boot.query.plan.MatrixMetaResolver;
 import com.sfi.matrix.boot.query.plan.annotation.ColumnX;
 
 import com.sfi.matrix.boot.query.plan.annotation.TableX;
@@ -39,7 +39,7 @@ class MetaResolverDataSourceTest {
         }
     }
 
-    private final ScaffoldMetaResolver resolver = new ScaffoldMetaResolver(null);
+    private final MatrixMetaResolver resolver = new MatrixMetaResolver(null);
 
     @Test
     void declaredDataSourceShouldBeCarriedIntoBeanMeta() {

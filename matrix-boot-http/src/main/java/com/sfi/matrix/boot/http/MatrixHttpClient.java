@@ -27,9 +27,9 @@ import java.util.Map;
  *
  * @author lianghang
  */
-public class ScaffoldHttpClient {
+public class MatrixHttpClient {
 
-    private static final Logger log = LoggerFactory.getLogger(ScaffoldHttpClient.class);
+    private static final Logger log = LoggerFactory.getLogger(MatrixHttpClient.class);
 
     /** 跨系统链路透传头 */
     public static final String TRACE_ID_HEADER = TraceConstants.TRACE_ID_HEADER;
@@ -38,20 +38,20 @@ public class ScaffoldHttpClient {
     private final HttpOptions options;
     private final RequestSigner signer;
 
-    public ScaffoldHttpClient(HttpTransport transport, HttpOptions options, RequestSigner signer) {
+    public MatrixHttpClient(HttpTransport transport, HttpOptions options, RequestSigner signer) {
         this.transport = transport;
         this.options = options;
         this.signer = signer;
     }
 
     /** 默认构造：okhttp 传输 + 默认配置 + 无签名，业务 new 一次即复用。 */
-    public ScaffoldHttpClient() {
+    public MatrixHttpClient() {
         this(new OkHttpTransport(new HttpOptions().getConnectTimeoutMs(),
                 new HttpOptions().getReadTimeoutMs()), new HttpOptions(), null);
     }
 
     /** 指定传输与配置，无签名。 */
-    public ScaffoldHttpClient(HttpTransport transport, HttpOptions options) {
+    public MatrixHttpClient(HttpTransport transport, HttpOptions options) {
         this(transport, options, null);
     }
 

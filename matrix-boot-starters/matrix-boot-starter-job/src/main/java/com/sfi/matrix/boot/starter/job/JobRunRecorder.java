@@ -10,7 +10,7 @@ import com.sfi.matrix.boot.starter.protection.lock.RedisLockUtil;
  * 无数据库、无 Redis 场景（单机零依赖运行）下各依赖为 null，
  * 自动退化为「不落日志、不加锁放行」的单机语义，业务子类无感知。</p>
  *
- * <p>TTL 底座：任务内部经 ScaffoldExecutors 包装的线程池再提交的子任务，
+ * <p>TTL 底座：任务内部经 MatrixExecutors 包装的线程池再提交的子任务，
  * 照样取得到本任务的日志出口与锁工具（快照随提交透传）。</p>
  *
  * @author lianghang

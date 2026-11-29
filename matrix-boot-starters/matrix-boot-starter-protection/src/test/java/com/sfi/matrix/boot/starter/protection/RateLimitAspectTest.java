@@ -116,7 +116,7 @@ class RateLimitAspectTest {
 
         ArgumentCaptor<List<String>> keys = ArgumentCaptor.forClass((Class) List.class);
         verify(redisTemplate).execute(any(RedisScript.class), keys.capture(), anyString());
-        assertEquals("scaffold:ratelimit:uri:GET:/api/goods", keys.getValue().get(0));
+        assertEquals("matrix:ratelimit:uri:GET:/api/goods", keys.getValue().get(0));
     }
 
     @Test

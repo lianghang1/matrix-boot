@@ -7,7 +7,7 @@ import com.sfi.matrix.boot.starter.security.anonymous.AnonymousScanner;
 import com.sfi.matrix.boot.starter.security.permission.PermissionChecker;
 import com.sfi.matrix.boot.starter.security.permission.UrlPermissionInterceptor;
 import com.sfi.matrix.boot.starter.security.permission.UrlPermissionProvider;
-import com.sfi.matrix.boot.starter.security.security.ScaffoldSecurityCustomizer;
+import com.sfi.matrix.boot.starter.security.security.MatrixSecurityCustomizer;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -30,7 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  *
  * <p>放行清单只认两类来源（意图跟代码走）：① {@code @Anonymous} 注解接口，
  * ② yml {@code matrix-boot.security.permit-urls} 兜底代码外路径；随后依次应用
- * {@link ScaffoldSecurityCustomizer} 扩展点（认证组件与项目规则在此挂载），
+ * {@link MatrixSecurityCustomizer} 扩展点（认证组件与项目规则在此挂载），
  * 最后 {@code anyRequest().authenticated()} 兜底——框架只管边界，默认全关。</p>
  *
  * <p>401/403 统一返回 JSON（带 traceId），无登录页重定向。</p>
@@ -42,7 +42,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 @EnableConfigurationProperties(SecurityProperties.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-public class ScaffoldSecurityAutoConfiguration {
+public class MatrixSecurityAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(PasswordEncoder.class)
@@ -51,10 +51,10 @@ public class ScaffoldSecurityAutoConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain scaffoldSecurityChain(HttpSecurity http,
+    public SecurityFilterChain matrixSecurityChain(HttpSecurity http,
                                                      SecurityProperties properties,
                                                      ObjectProvider<RequestMappingHandlerMapping> handlerMapping,
-                                                     ObjectProvider<ScaffoldSecurityCustomizer> customizers) throws Exception {
+                                                     ObjectProvider<MatrixSecurityCustomizer> customizers) throws Exception {
         http.csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
@@ -66,7 +66,7 @@ public class ScaffoldSecurityAutoConfiguration {
             http.authorizeRequests()
                     .antMatchers(properties.getPermitUrls().toArray(new String[0])).permitAll();
         }
-        for (ScaffoldSecurityCustomizer customizer : customizers) {
+        for (MatrixSecurityCustomizer customizer : customizers) {
             customizer.customize(http);
         }
         http.authorizeRequests().anyRequest().authenticated()

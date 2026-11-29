@@ -68,7 +68,7 @@ class WsStarterTest {
         Map<String, Object> attributes = new HashMap<String, Object>();
 
         assertTrue(interceptor.beforeHandshake(request, mockResponse, null, attributes));
-        assertEquals(9L, attributes.get(ScaffoldWebSocketHandler.ATTR_ACCOUNT_ID));
+        assertEquals(9L, attributes.get(MatrixWebSocketHandler.ATTR_ACCOUNT_ID));
     }
 
     @Test

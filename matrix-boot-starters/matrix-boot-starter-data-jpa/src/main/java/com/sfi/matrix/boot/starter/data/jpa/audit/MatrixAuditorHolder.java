@@ -9,18 +9,18 @@ import com.alibaba.ttl.TransmittableThreadLocal;
  * {@code AuditorAware} 读取后填充 {@code createBy/updateBy}。data-jpa 不依赖
  * security 模块，二者只约定这一个写入点，从而保持模块间解耦。</p>
  *
- * <p>TTL 底座：经 ScaffoldExecutors 包装的线程池 / @Async 装饰器中照样取得到
+ * <p>TTL 底座：经 MatrixExecutors 包装的线程池 / @Async 装饰器中照样取得到
  * 「提交那一刻」的审计人，createBy/updateBy 在异步落库场景不丢失。</p>
  *
  * <p>请求结束时调用方必须执行 {@code clear}，防止线程复用导致审计人串号。</p>
  *
  * @author lianghang
  */
-public final class ScaffoldAuditorHolder {
+public final class MatrixAuditorHolder {
 
     private static final TransmittableThreadLocal<String> HOLDER = new TransmittableThreadLocal<>();
 
-    private ScaffoldAuditorHolder() {
+    private MatrixAuditorHolder() {
     }
 
     public static void set(String auditor) {

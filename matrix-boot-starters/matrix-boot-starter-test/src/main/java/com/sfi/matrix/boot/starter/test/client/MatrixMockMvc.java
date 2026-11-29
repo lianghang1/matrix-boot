@@ -23,18 +23,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 直接反序列化为目标类型。请求体自动按 UTF-8 JSON 发送，响应体自动按
  * UTF-8 解析——规避 MockMvc 默认 ISO-8859-1 中文乱码这一高频坑。</p>
  *
- * <p>用法：{@code scaffoldMvc.post("/api/user", body).expectOk().expectCode(0);} </p>
+ * <p>用法：{@code matrixMvc.post("/api/user", body).expectOk().expectCode(0);} </p>
  *
  * @author lianghang
  */
-public class ScaffoldMockMvc {
+public class MatrixMockMvc {
 
     private static final String SUCCESS_FIELD = "code";
 
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
 
-    public ScaffoldMockMvc(MockMvc mockMvc, ObjectMapper objectMapper) {
+    public MatrixMockMvc(MockMvc mockMvc, ObjectMapper objectMapper) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
     }

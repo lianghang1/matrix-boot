@@ -25,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author lianghang
  */
-class ScaffoldHttpClientTest {
+class MatrixHttpClientTest {
 
     private MockWebServer server;
     private HttpOptions properties;
-    private ScaffoldHttpClient client;
+    private MatrixHttpClient client;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -38,7 +38,7 @@ class ScaffoldHttpClientTest {
         server.start(java.net.InetAddress.getByName("127.0.0.1"), 0);
         properties = new HttpOptions();
         properties.setRetryBackoffMs(10);
-        client = new ScaffoldHttpClient(
+        client = new MatrixHttpClient(
                 new OkHttpTransport(properties.getConnectTimeoutMs(), properties.getReadTimeoutMs()),
                 properties, null);
     }
@@ -110,7 +110,7 @@ class ScaffoldHttpClientTest {
         slowServer.enqueue(new MockResponse().setBody("late").setBodyDelay(3, java.util.concurrent.TimeUnit.SECONDS));
         properties.setReadTimeoutMs(200);
         properties.setRetryMaxAttempts(1);
-        ScaffoldHttpClient strictClient = new ScaffoldHttpClient(
+        MatrixHttpClient strictClient = new MatrixHttpClient(
                 new OkHttpTransport(properties.getConnectTimeoutMs(), properties.getReadTimeoutMs()),
                 properties, null);
 
@@ -125,7 +125,7 @@ class ScaffoldHttpClientTest {
     @Test
     void signerHeadersApplied() throws InterruptedException {
         server.enqueue(new MockResponse().setBody("ok"));
-        ScaffoldHttpClient signedClient = new ScaffoldHttpClient(
+        MatrixHttpClient signedClient = new MatrixHttpClient(
                 new OkHttpTransport(properties.getConnectTimeoutMs(), properties.getReadTimeoutMs()),
                 properties,
                 new com.sfi.matrix.boot.http.sign.HmacRequestSigner("demo-app", "secret"));

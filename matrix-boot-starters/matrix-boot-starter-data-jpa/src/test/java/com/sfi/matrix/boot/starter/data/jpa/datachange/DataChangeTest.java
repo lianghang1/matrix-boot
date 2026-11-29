@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.data.jpa.datachange;
 
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import com.sfi.matrix.boot.starter.data.jpa.entity.BaseEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,12 +47,12 @@ class DataChangeTest {
         trackedRepository.deleteAll();
         untrackedRepository.deleteAll();
         collector.clear();
-        ScaffoldAuditorHolder.set("alice");
+        MatrixAuditorHolder.set("alice");
     }
 
     @AfterEach
     void clearAuditor() {
-        ScaffoldAuditorHolder.clear();
+        MatrixAuditorHolder.clear();
     }
 
     @Test

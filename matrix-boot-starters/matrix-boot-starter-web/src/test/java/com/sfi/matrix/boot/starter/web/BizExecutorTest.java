@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 预置线程池（业务并行池 scaffoldBizExecutor、@Async 专属池 scaffoldAsyncExecutor）行为测试。
+ * 预置线程池（业务并行池 matrixBizExecutor、@Async 专属池 matrixAsyncExecutor）行为测试。
  *
  * <p>基于 WebApplicationContextRunner 独立上下文、零外部依赖：覆盖默认参数、
  * TTL 上下文与 MDC traceId 透传、CallerRunsPolicy 背压、enabled 开关、
@@ -48,12 +48,12 @@ class BizExecutorTest {
     @Test
     void defaultBizExecutorShouldBeRegisteredWithSaneDefaults() {
         runner.run(context -> {
-            assertThat(context).hasBean("scaffoldBizExecutor");
-            ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
+            assertThat(context).hasBean("matrixBizExecutor");
+            ThreadPoolTaskExecutor executor = context.getBean("matrixBizExecutor", ThreadPoolTaskExecutor.class);
             assertThat(executor.getCorePoolSize()).isEqualTo(4);
             assertThat(executor.getMaxPoolSize()).isEqualTo(8);
             assertThat(executor.getQueueCapacity()).isEqualTo(1000);
-            assertThat(executor.getThreadNamePrefix()).isEqualTo("scaffold-biz-");
+            assertThat(executor.getThreadNamePrefix()).isEqualTo("matrix-biz-");
             ThreadPoolExecutor raw = executor.getThreadPoolExecutor();
             assertThat(raw.getRejectedExecutionHandler()).isInstanceOf(ThreadPoolExecutor.CallerRunsPolicy.class);
             assertThat(raw.getQueue()).isInstanceOf(LinkedBlockingQueue.class);
@@ -63,7 +63,7 @@ class BizExecutorTest {
     @Test
     void ttlContextShouldPropagateIntoBizPoolTasks() {
         runner.run(context -> {
-            ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
+            ThreadPoolTaskExecutor executor = context.getBean("matrixBizExecutor", ThreadPoolTaskExecutor.class);
             TEST_TTL.set("user-42");
             try {
                 Future<String> future = executor.submit(TEST_TTL::get);
@@ -77,7 +77,7 @@ class BizExecutorTest {
     @Test
     void mdcTraceIdShouldPropagateIntoBizPoolTasks() {
         runner.run(context -> {
-            ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
+            ThreadPoolTaskExecutor executor = context.getBean("matrixBizExecutor", ThreadPoolTaskExecutor.class);
             MDC.put("traceId", "trace-abc");
             try {
                 Callable<Map<String, String>> snapshot = MDC::getCopyOfContextMap;
@@ -97,7 +97,7 @@ class BizExecutorTest {
                         "matrix-boot.executor.biz.max-size=1",
                         "matrix-boot.executor.biz.queue-capacity=1");
         tight.run(context -> {
-            ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
+            ThreadPoolTaskExecutor executor = context.getBean("matrixBizExecutor", ThreadPoolTaskExecutor.class);
             TEST_TTL.set("caller-thread-user");
             try {
                 // 占住唯一工作线程并塞满队列（1），下一个任务必触发 CallerRunsPolicy 回到提交线程
@@ -119,9 +119,9 @@ class BizExecutorTest {
                 .withConfiguration(AutoConfigurations.of(WebAutoConfiguration.class, JacksonAutoConfiguration.class))
                 .withPropertyValues("matrix-boot.executor.biz.enabled=false");
         off.run(context -> {
-            assertThat(context).doesNotHaveBean("scaffoldBizExecutor");
+            assertThat(context).doesNotHaveBean("matrixBizExecutor");
             // @Async 专属池不受 biz 开关影响
-            assertThat(context).hasBean("scaffoldAsyncExecutor");
+            assertThat(context).hasBean("matrixAsyncExecutor");
         });
     }
 
@@ -131,10 +131,10 @@ class BizExecutorTest {
         // 等价于真实 Boot 中「用户配置先于自动装配」的语义
         WebApplicationContextRunner override = new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(WebAutoConfiguration.class, JacksonAutoConfiguration.class))
-                .withBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class, CustomPoolConfig::custom);
+                .withBean("matrixBizExecutor", ThreadPoolTaskExecutor.class, CustomPoolConfig::custom);
         override.run(context -> {
-            assertThat(context).hasBean("scaffoldBizExecutor");
-            ThreadPoolTaskExecutor executor = context.getBean("scaffoldBizExecutor", ThreadPoolTaskExecutor.class);
+            assertThat(context).hasBean("matrixBizExecutor");
+            ThreadPoolTaskExecutor executor = context.getBean("matrixBizExecutor", ThreadPoolTaskExecutor.class);
             assertThat(executor.getCorePoolSize()).isEqualTo(2);
             assertThat(executor.getThreadNamePrefix()).isEqualTo("my-pool-");
         });
@@ -144,11 +144,11 @@ class BizExecutorTest {
     void asyncExecutorShouldBeBoundViaAsyncConfigurerAndBounded() {
         runner.run(context -> {
             ThreadPoolTaskExecutor asyncPool =
-                    context.getBean("scaffoldAsyncExecutor", ThreadPoolTaskExecutor.class);
+                    context.getBean("matrixAsyncExecutor", ThreadPoolTaskExecutor.class);
             assertThat(asyncPool.getCorePoolSize()).isEqualTo(8);
             assertThat(asyncPool.getMaxPoolSize()).isEqualTo(16);
             assertThat(asyncPool.getQueueCapacity()).isEqualTo(1000);
-            assertThat(asyncPool.getThreadNamePrefix()).isEqualTo("scaffold-async-");
+            assertThat(asyncPool.getThreadNamePrefix()).isEqualTo("matrix-async-");
             assertThat(asyncPool.getThreadPoolExecutor().getRejectedExecutionHandler())
                     .isInstanceOf(ThreadPoolExecutor.CallerRunsPolicy.class);
             // AsyncConfigurer 显式绑定该池，@Async 不再依赖 Boot 默认池的存在性
@@ -162,10 +162,10 @@ class BizExecutorTest {
     void userDefinedAsyncBeanShouldTakeOver() {
         WebApplicationContextRunner override = new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(WebAutoConfiguration.class, JacksonAutoConfiguration.class))
-                .withBean("scaffoldAsyncExecutor", ThreadPoolTaskExecutor.class, CustomAsyncConfig::custom);
+                .withBean("matrixAsyncExecutor", ThreadPoolTaskExecutor.class, CustomAsyncConfig::custom);
         override.run(context -> {
             ThreadPoolTaskExecutor asyncPool =
-                    context.getBean("scaffoldAsyncExecutor", ThreadPoolTaskExecutor.class);
+                    context.getBean("matrixAsyncExecutor", ThreadPoolTaskExecutor.class);
             assertThat(asyncPool.getThreadNamePrefix()).isEqualTo("my-async-");
             assertThat(context.getBean(org.springframework.scheduling.annotation.AsyncConfigurer.class))
                     .extracting(configurer -> configurer.getAsyncExecutor())

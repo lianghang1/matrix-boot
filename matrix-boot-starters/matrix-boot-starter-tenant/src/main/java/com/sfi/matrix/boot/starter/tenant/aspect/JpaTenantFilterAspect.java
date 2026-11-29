@@ -17,7 +17,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 /**
- * JPA 通路租户过滤切面：每次仓储调用前对当前 Session 启用 {@code scaffold_tenant}
+ * JPA 通路租户过滤切面：每次仓储调用前对当前 Session 启用 {@code matrix_tenant}
  * Hibernate 过滤器（参数取登录身份的 tenantId），标注 {@code @Filter} 的实体
  * 查询自动追加租户条件；方法退出关闭。
  *
@@ -43,7 +43,7 @@ public class JpaTenantFilterAspect {
      * {@code @Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")}
      * 白名单式加入（Hibernate 5.6 不支持 @Filter 组合注解，须直写）。
      */
-    public static final String FILTER_NAME = "scaffold_tenant";
+    public static final String FILTER_NAME = "matrix_tenant";
 
     @PersistenceContext
     private EntityManager entityManager;

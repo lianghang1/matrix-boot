@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author lianghang
  */
-public class ScaffoldMetaResolver implements MetaResolver {
+public class MatrixMetaResolver implements MetaResolver {
 
     /** JPA {@code @ColumnX} 注解类（类路径可选，反射加载；无 JPA 环境为 null） */
     private static final Class<? extends java.lang.annotation.Annotation> jpaColumnClass = loadJpaColumnClass();
@@ -74,7 +74,7 @@ public class ScaffoldMetaResolver implements MetaResolver {
     private final MetaResolver fallback;
     private final Map<Class<?>, BeanMeta<?>> cache = new ConcurrentHashMap<>();
 
-    public ScaffoldMetaResolver(MetaResolver fallback) {
+    public MatrixMetaResolver(MetaResolver fallback) {
         this.fallback = fallback;
     }
 

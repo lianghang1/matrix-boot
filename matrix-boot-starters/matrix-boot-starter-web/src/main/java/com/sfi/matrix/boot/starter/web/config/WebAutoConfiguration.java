@@ -53,18 +53,18 @@ public class WebAutoConfiguration {
      * 规则唯一出口在 JsonUtils，防止内部 JSON 与 HTTP 报文两套配置漂移。
      */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer scaffoldJacksonCustomizer() {
+    public Jackson2ObjectMapperBuilderCustomizer matrixJacksonCustomizer() {
         return builder -> builder.postConfigurer(JsonUtils::applySharedRules);
     }
 
     /**
-     * @Async 专属池 {@code scaffoldAsyncExecutor}：经 AsyncConfigurer 显式指定，不依赖
+     * @Async 专属池 {@code matrixAsyncExecutor}：经 AsyncConfigurer 显式指定，不依赖
      * Boot 默认 applicationTaskExecutor（后者只要出现任意 Executor Bean 就会退避）。
      * 业务定义同名 Bean 即整体接管。
      */
-    @Bean(name = "scaffoldAsyncExecutor")
-    @ConditionalOnMissingBean(name = "scaffoldAsyncExecutor")
-    public ThreadPoolTaskExecutor scaffoldAsyncExecutor(BizExecutorProperties executorProperties) {
+    @Bean(name = "matrixAsyncExecutor")
+    @ConditionalOnMissingBean(name = "matrixAsyncExecutor")
+    public ThreadPoolTaskExecutor matrixAsyncExecutor(BizExecutorProperties executorProperties) {
         BizExecutorProperties.Async async = executorProperties.getAsync();
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(async.getCoreSize());
@@ -80,14 +80,14 @@ public class WebAutoConfiguration {
 
     /**
      * @Async 异常兜底 + 显式执行器：void 方法未捕获异常补齐方法签名与入参记录，
-     * 异步任务静默失败可定位；执行器指定 {@code scaffoldAsyncExecutor}。
+     * 异步任务静默失败可定位；执行器指定 {@code matrixAsyncExecutor}。
      */
     @Bean
-    public AsyncConfigurer scaffoldAsyncConfigurer(ThreadPoolTaskExecutor scaffoldAsyncExecutor) {
+    public AsyncConfigurer matrixAsyncConfigurer(ThreadPoolTaskExecutor matrixAsyncExecutor) {
         return new AsyncConfigurer() {
             @Override
             public org.springframework.core.task.AsyncTaskExecutor getAsyncExecutor() {
-                return scaffoldAsyncExecutor;
+                return matrixAsyncExecutor;
             }
 
             @Override
@@ -154,10 +154,10 @@ public class WebAutoConfiguration {
      * <p>两条边界（详见 README「业务侧多线程规约」）：子任务事务与提交线程无关，
      * 需要事务的在子任务上单独标注；{@code Future.get} 必须设超时。</p>
      */
-    @Bean(name = "scaffoldBizExecutor")
+    @Bean(name = "matrixBizExecutor")
     @ConditionalOnProperty(prefix = "matrix-boot.executor.biz", name = "enabled", havingValue = "true", matchIfMissing = true)
-    @ConditionalOnMissingBean(name = "scaffoldBizExecutor")
-    public ThreadPoolTaskExecutor scaffoldBizExecutor(BizExecutorProperties executorProperties) {
+    @ConditionalOnMissingBean(name = "matrixBizExecutor")
+    public ThreadPoolTaskExecutor matrixBizExecutor(BizExecutorProperties executorProperties) {
         BizExecutorProperties.Biz biz = executorProperties.getBiz();
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(biz.getCoreSize());
@@ -173,7 +173,7 @@ public class WebAutoConfiguration {
 
     /** CORS：仅当配置了 allowed-origins 时生效，默认关闭。 */
     @Bean
-    public WebMvcConfigurer scaffoldCorsConfigurer(final WebProperties properties) {
+    public WebMvcConfigurer matrixCorsConfigurer(final WebProperties properties) {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {

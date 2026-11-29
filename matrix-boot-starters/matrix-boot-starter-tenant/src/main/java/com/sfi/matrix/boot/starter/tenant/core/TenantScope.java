@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  *       执行完 {@link LoginContext#clear()} 清场。</li>
  * </ul></p>
  *
- * <p>TTL 底座保证块内提交到 @Async / ScaffoldExecutors 线程池的任务继承租户视角。
+ * <p>TTL 底座保证块内提交到 @Async / MatrixExecutors 线程池的任务继承租户视角。
  * <b>注意</b>：{@code LoginContext.set} 会同步审计人（createBy/updateBy）——无登录态的
  * 合成身份审计人落 {@code 0}，有登录态则保持原 accountId 不变。</p>
  *

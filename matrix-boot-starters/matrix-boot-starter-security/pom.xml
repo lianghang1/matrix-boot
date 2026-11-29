@@ -23,7 +23,7 @@
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-data-jpa</artifactId>
-            <!-- 可选：仅 LoginContext 审计人同步（ScaffoldAuditorHolder），缺席时静默跳过 -->
+            <!-- 可选：仅 LoginContext 审计人同步（MatrixAuditorHolder），缺席时静默跳过 -->
             <optional>true</optional>
         </dependency>
 

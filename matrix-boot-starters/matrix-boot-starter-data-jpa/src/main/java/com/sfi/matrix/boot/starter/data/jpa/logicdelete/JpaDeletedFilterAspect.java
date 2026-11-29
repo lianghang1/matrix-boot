@@ -15,7 +15,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 /**
- * JPA 通路逻辑删除切面：每次仓储调用前对当前 Session 启用 {@code scaffold_deleted}
+ * JPA 通路逻辑删除切面：每次仓储调用前对当前 Session 启用 {@code matrix_deleted}
  * Hibernate 过滤器，标注 {@code @Filter(name=..., condition="deleted = false")} 的实体
  * 查询自动追加逻辑删除条件；方法退出关闭。
  *
@@ -30,7 +30,7 @@ import javax.persistence.PersistenceContext;
 public class JpaDeletedFilterAspect {
 
     /** 与 BaseEntity 上 @FilterDef 同名；实体以 @Filter 白名单式加入。 */
-    public static final String FILTER_NAME = "scaffold_deleted";
+    public static final String FILTER_NAME = "matrix_deleted";
 
     @PersistenceContext
     private EntityManager entityManager;

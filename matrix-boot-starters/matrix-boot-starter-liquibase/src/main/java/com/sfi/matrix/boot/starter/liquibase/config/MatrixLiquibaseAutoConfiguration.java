@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.liquibase.config;
 
-import com.sfi.matrix.boot.starter.liquibase.database.ScaffoldDatabaseRegistrar;
+import com.sfi.matrix.boot.starter.liquibase.database.MatrixDatabaseRegistrar;
 import liquibase.exception.LiquibaseException;
 import liquibase.integration.spring.SpringLiquibase;
 import org.slf4j.Logger;
@@ -59,9 +59,9 @@ import java.util.Set;
  */
 @AutoConfigureBefore(LiquibaseAutoConfiguration.class)
 @ConditionalOnClass(SpringLiquibase.class)
-public class ScaffoldLiquibaseAutoConfiguration {
+public class MatrixLiquibaseAutoConfiguration {
 
-    private static final Logger log = LoggerFactory.getLogger(ScaffoldLiquibaseAutoConfiguration.class);
+    private static final Logger log = LoggerFactory.getLogger(MatrixLiquibaseAutoConfiguration.class);
 
     /** 依赖边 Bean：runner 被宿主 SpringLiquibase 顶替时自动空转（guards 在其内部）。 */
     @Bean
@@ -71,8 +71,8 @@ public class ScaffoldLiquibaseAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(SpringLiquibase.class)
-    @Conditional(ScaffoldLiquibaseCondition.class)
-    public LiquibaseRunner scaffoldLiquibaseRunner(ObjectProvider<AbstractRoutingDataSource> routingProvider,
+    @Conditional(MatrixLiquibaseCondition.class)
+    public LiquibaseRunner matrixLiquibaseRunner(ObjectProvider<AbstractRoutingDataSource> routingProvider,
                                                    Environment env) {
         Map<String, String> changelogs = LiquibaseDatabaseDeclarations.changelogs(env);
         AbstractRoutingDataSource routing = routingProvider.getIfAvailable();
@@ -82,7 +82,7 @@ public class ScaffoldLiquibaseAutoConfiguration {
         }
         warnIfDdlAuto(env);
         // 迁移执行前先按声明注册自定义 Database（金仓/openGauss/OceanBase 借壳实现、达梦扩展检查）
-        ScaffoldDatabaseRegistrar.registerForDeclarations(env);
+        MatrixDatabaseRegistrar.registerForDeclarations(env);
         List<SpringLiquibase> liquibases = buildSpringLiquibases(routing, changelogs);
         executeAll(liquibases);
         return new LiquibaseRunner(liquibases);
@@ -140,7 +140,7 @@ public class ScaffoldLiquibaseAutoConfiguration {
      */
     static class MigrationBeforeEntityManagerFactoryPostProcessor implements BeanFactoryPostProcessor {
 
-        private static final String RUNNER_BEAN_NAME = "scaffoldLiquibaseRunner";
+        private static final String RUNNER_BEAN_NAME = "matrixLiquibaseRunner";
 
         @Override
         public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
@@ -160,7 +160,7 @@ public class ScaffoldLiquibaseAutoConfiguration {
     }
 
     /** 任一数据源块内联了 liquibase.change-log 才激活。 */
-    static class ScaffoldLiquibaseCondition implements ConfigurationCondition {
+    static class MatrixLiquibaseCondition implements ConfigurationCondition {
         @Override
         public ConfigurationPhase getConfigurationPhase() {
             return ConfigurationPhase.REGISTER_BEAN;

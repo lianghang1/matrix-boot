@@ -10,12 +10,12 @@
   - FILE-ERROR   独立错误文件（排障直达，保留 90 天）
 
   应用名与环境经 springProperty 注入，无需各应用维护：
-  - APP_NAME 取 spring.application.name，未配置时回退 scaffold
+  - APP_NAME 取 spring.application.name，未配置时回退 matrix
   - APP_ENV  取 spring.profiles.active，未配置时回退 default
 -->
 <configuration scan="true" scanPeriod="30 seconds">
 
-    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="scaffold"/>
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="matrix"/>
     <springProperty scope="context" name="APP_ENV" source="spring.profiles.active" defaultValue="default"/>
 
     <property name="LOG_HOME" value="${LOG_HOME:-./logs}"/>

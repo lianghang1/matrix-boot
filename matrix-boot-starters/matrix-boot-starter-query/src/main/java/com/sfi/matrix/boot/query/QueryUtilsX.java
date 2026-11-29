@@ -425,7 +425,7 @@ public final class QueryUtilsX {
         if (jdbc == null) {
             throw new IllegalStateException("原生 SQL 查询需要 spring-jdbc 环境（未检测到 NamedParameterJdbcTemplate）");
         }
-        Long count = jdbc.queryForObject("SELECT COUNT(*) FROM (" + sql + ") __scaffold_cnt",
+        Long count = jdbc.queryForObject("SELECT COUNT(*) FROM (" + sql + ") __matrix_cnt",
                 params == null ? new java.util.HashMap<>() : params, Long.class);
         return count == null ? 0L : count;
     }

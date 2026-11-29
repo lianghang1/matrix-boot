@@ -44,8 +44,8 @@ class SerialOpsTest {
         String serial = serialOps.next("ORD");
 
         assertEquals("ORD" + today() + "-0001", serial);
-        verify(redisOps).increment(eq("scaffold:serial:ORD:" + today()), eq(1L));
-        verify(redisOps).expire(eq("scaffold:serial:ORD:" + today()), any(Duration.class));
+        verify(redisOps).increment(eq("matrix:serial:ORD:" + today()), eq(1L));
+        verify(redisOps).expire(eq("matrix:serial:ORD:" + today()), any(Duration.class));
     }
 
     @Test

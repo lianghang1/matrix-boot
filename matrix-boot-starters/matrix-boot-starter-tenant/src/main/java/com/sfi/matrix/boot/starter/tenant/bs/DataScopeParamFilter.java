@@ -57,7 +57,7 @@ public class DataScopeParamFilter implements ParamFilter {
             changed = true;
         }
         if (decision.isSelf() && fields.contains(CREATOR_FIELD)) {
-            String owner = com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder.get();
+            String owner = com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder.get();
             if (owner != null && !owner.isEmpty()) {
                 overrideHard(params, CREATOR_FIELD);
                 params.put(CREATOR_FIELD, owner);

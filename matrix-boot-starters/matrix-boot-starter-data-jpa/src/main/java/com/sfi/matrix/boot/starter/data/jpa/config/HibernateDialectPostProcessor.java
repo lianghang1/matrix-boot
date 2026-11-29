@@ -54,7 +54,7 @@ public class HibernateDialectPostProcessor implements BeanFactoryPostProcessor {
                     + "请引入达梦方言依赖，或显式配置 spring.jpa.database-platform，本次不注入", platform);
             return;
         }
-        env.getPropertySources().addLast(new MapPropertySource("scaffoldDbDialect",
+        env.getPropertySources().addLast(new MapPropertySource("matrixDbDialect",
                 Collections.singletonMap("spring.jpa.properties.hibernate.dialect", platform)));
         log.info("按统一声明派生 Hibernate dialect：db-type={} -> {}", type, platform);
     }

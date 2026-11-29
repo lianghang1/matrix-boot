@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.data.jpa.config;
 
-import com.sfi.matrix.boot.starter.data.jpa.audit.ScaffoldAuditorHolder;
+import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
 import com.sfi.matrix.boot.starter.data.jpa.datachange.DataChangeEventListener;
 import com.sfi.matrix.boot.starter.data.jpa.datascope.DataScopeAspect;
 import com.sfi.matrix.boot.starter.data.jpa.id.Snowflake;
@@ -22,7 +22,7 @@ import java.util.Optional;
 /**
  * starter-data-jpa 自动装配器，提供 JPA Auditing 与雪花 ID 单例。
  *
- * <p>审计人通过 {@code AuditorAware} 从 {@code ScaffoldAuditorHolder} 读取，
+ * <p>审计人通过 {@code AuditorAware} 从 {@code MatrixAuditorHolder} 读取，
  * 由安全层在认证后写入，data-jpa 自身不感知登录态；实体与 Repository 由宿主
  * 启动类的默认包扫描统一纳入。</p>
  *
@@ -32,7 +32,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Configuration
-@EnableJpaAuditing(auditorAwareRef = "scaffoldAuditorAware")
+@EnableJpaAuditing(auditorAwareRef = "matrixAuditorAware")
 public class DataJpaAutoConfiguration {
 
     @Bean
@@ -50,8 +50,8 @@ public class DataJpaAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(AuditorAware.class)
-    public AuditorAware<String> scaffoldAuditorAware() {
-        return () -> Optional.ofNullable(ScaffoldAuditorHolder.get());
+    public AuditorAware<String> matrixAuditorAware() {
+        return () -> Optional.ofNullable(MatrixAuditorHolder.get());
     }
 
     @Bean

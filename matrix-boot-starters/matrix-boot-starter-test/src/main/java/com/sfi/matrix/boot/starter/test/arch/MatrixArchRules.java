@@ -26,13 +26,13 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * class ArchConformanceTest {
  *     @Test
  *     void utilImportRules() {
- *         ScaffoldArchRules.checkMainClasses();
+ *         MatrixArchRules.checkMainClasses();
  *     }
  * }</pre>
  *
  * @author lianghang
  */
-public final class ScaffoldArchRules {
+public final class MatrixArchRules {
 
     /** 门面自身（继承 lang3）不受此规则约束 */
     private static final com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass> NOT_STRING_FACADE =
@@ -43,7 +43,7 @@ public final class ScaffoldArchRules {
                 }
             };
 
-    /** 禁止直接 import lang3 StringUtils——必须走 scaffold 门面（自有方法也在门面上） */
+    /** 禁止直接 import lang3 StringUtils——必须走 matrix 门面（自有方法也在门面上） */
     public static final ArchRule NO_DIRECT_LANG3_STRING_UTILS =
             noClasses().that(NOT_STRING_FACADE).should().dependOnClassesThat()
                     .haveFullyQualifiedName("org.apache.commons.lang3.StringUtils")
@@ -71,7 +71,7 @@ public final class ScaffoldArchRules {
                     .haveFullyQualifiedName("cn.hutool.core.collection.CollectionUtil")
                     .because("集合工具统一走 com.sfi.matrix.boot.common.util.CollUtils（组合 guava/Spring）");
 
-    private ScaffoldArchRules() {
+    private MatrixArchRules() {
     }
 
     /**
@@ -86,7 +86,7 @@ public final class ScaffoldArchRules {
 
     /**
      * 对指定包（通常 {@code com.sfi.matrix.boot}）的类路径上全部主类执行规约——
-     * 供 scaffold-server 的汇总检查使用：一次扫描覆盖全部模块的 main jar。
+     * 供 matrix-server 的汇总检查使用：一次扫描覆盖全部模块的 main jar。
      */
     public static void checkPackages(String... packages) {
         JavaClasses classes = new ClassFileImporter().importPackages(packages);

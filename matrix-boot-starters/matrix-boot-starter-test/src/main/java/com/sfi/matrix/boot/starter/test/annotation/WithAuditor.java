@@ -12,10 +12,10 @@ import java.lang.annotation.Target;
 
 /**
  * 为测试注入 JPA 审计人：测试方法执行期间把指定账户写入
- * {@code ScaffoldAuditorHolder}，结束后自动清理，用于断言 createBy/updateBy。
+ * {@code MatrixAuditorHolder}，结束后自动清理，用于断言 createBy/updateBy。
  *
  * <p>支持类级与方法级，方法级优先。等价的手工写法是在测试内直接调用
- * {@code ScaffoldAuditorHolder.set(...)/clear(...)}，本注解只是消除该样板。</p>
+ * {@code MatrixAuditorHolder.set(...)/clear(...)}，本注解只是消除该样板。</p>
  *
  * @author lianghang
  */

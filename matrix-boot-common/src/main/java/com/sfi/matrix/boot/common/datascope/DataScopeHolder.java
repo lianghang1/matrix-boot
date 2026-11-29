@@ -5,7 +5,7 @@ import com.alibaba.ttl.TransmittableThreadLocal;
 /**
  * 数据范围决策持有器（TTL）：当前请求的数据可见范围，供 jpa 切面与 query 过滤器读取。
  *
- * <p>仿 {@code ScaffoldAuditorHolder} 的单向桥模式：由安全层（starter-security）
+ * <p>仿 {@code MatrixAuditorHolder} 的单向桥模式：由安全层（starter-security）
  * 在认证成功后从 {@code LoginUser.attributes} 还原决策并写入本持有器，jpa / query
  * 两条过滤通路只读取、不反向依赖 security。放在 common 供各 starter 共用。</p>
  *

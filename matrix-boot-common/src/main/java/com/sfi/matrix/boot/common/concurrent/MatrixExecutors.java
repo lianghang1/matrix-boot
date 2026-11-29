@@ -10,7 +10,7 @@ import java.util.concurrent.ScheduledExecutorService;
 /**
  * 线程池上下文透传的统一入口，包装底座为阿里 TransmittableThreadLocal（TTL）。
  *
- * <p>脚手架的线程级上下文（LoginContext 登录身份、ScaffoldAuditorHolder 审计人、
+ * <p>脚手架的线程级上下文（LoginContext 登录身份、MatrixAuditorHolder 审计人、
  * MDC traceId）全部承载在 TransmittableThreadLocal 上：提交任务时快照、
  * 执行线程还原、执行完自动清理——线程池复用不串号，嵌套提交逐层透传。</p>
  *
@@ -20,9 +20,9 @@ import java.util.concurrent.ScheduledExecutorService;
  *
  * @author lianghang
  */
-public final class ScaffoldExecutors {
+public final class MatrixExecutors {
 
-    private ScaffoldExecutors() {
+    private MatrixExecutors() {
     }
 
     /** 包装 Executor：提交时的 TTL 快照在执行线程可见（TtlExecutors 语义） */

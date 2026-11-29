@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * 出站 HTTP 请求的传输层抽象，与具体客户端解耦（默认实现 okhttp）。
  *
- * <p>字段为不可变快照：{@link com.sfi.matrix.boot.http.ScaffoldHttpClient} 组装请求
+ * <p>字段为不可变快照：{@link com.sfi.matrix.boot.http.MatrixHttpClient} 组装请求
  * （含 traceId、签名），transport 只负责发送；需要扩展头部时用 {@link #withHeader}
  * 返回新实例，避免共享可变状态。</p>
  *

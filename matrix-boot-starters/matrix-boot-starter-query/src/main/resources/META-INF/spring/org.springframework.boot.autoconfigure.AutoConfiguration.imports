@@ -1,2 +1,2 @@
-com.sfi.matrix.boot.query.config.ScaffoldDialectConfiguration
+com.sfi.matrix.boot.query.config.MatrixDialectConfiguration
 com.sfi.matrix.boot.query.config.QueryAutoConfiguration

@@ -19,8 +19,8 @@ import java.util.UUID;
 /**
  * 基于 Redis 的 token 会话实现。
  *
- * <p>token 为 UUID，会话 JSON 存 {@code scaffold:auth:token:{token}}，TTL 可配；
- * 账户索引 set {@code scaffold:auth:account:{accountId}} 记录其全部 token，供全端下线与在线用户查询使用；
+ * <p>token 为 UUID，会话 JSON 存 {@code matrix:auth:token:{token}}，TTL 可配；
+ * 账户索引 set {@code matrix:auth:account:{accountId}} 记录其全部 token，供全端下线与在线用户查询使用；
  * 剩余有效期不足阈值自动续期，踢人即删 key、立即生效——双 key 结构让会话管控有索引可依。</p>
  *
  * @author lianghang

@@ -41,22 +41,22 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @FilterDefs({
-        @FilterDef(name = "scaffold_data_scope_self",
+        @FilterDef(name = "matrix_data_scope_self",
                 parameters = @ParamDef(name = "owner", type = "string"),
                 defaultCondition = "create_by = :owner"),
         // 部门范围 FilterDef（数据权限动态决策）：不带 defaultCondition——
         // 列名由各实体 @Filter condition 声明（默认 dept_id），自定义列的实体可覆盖
-        @FilterDef(name = "scaffold_data_scope_dept",
+        @FilterDef(name = "matrix_data_scope_dept",
                 parameters = @ParamDef(name = "deptIds", type = "java.lang.Long")),
         // 多租户 FilterDef（matrix-boot-starter-tenant 在场时由切面启用）：
         // 不带 defaultCondition——列名由各实体 @Filter condition 声明（默认列 tenant_id），
         // 避免在此写死列名导致自定义列的实体无法覆盖
-        @FilterDef(name = "scaffold_tenant",
+        @FilterDef(name = "matrix_tenant",
                 parameters = @ParamDef(name = "tenantId", type = "string")),
         // 逻辑删除 FilterDef（data-jpa 在场时由 JpaDeletedFilterAspect 启用）：
         // 条件固定，由各实体 @Filter condition 声明（默认 deleted = false），
         // 无参数——只有含 deleted 字段且标注 @Filter 的实体才加入过滤白名单
-        @FilterDef(name = "scaffold_deleted")
+        @FilterDef(name = "matrix_deleted")
 })
 public abstract class BaseEntity {
 

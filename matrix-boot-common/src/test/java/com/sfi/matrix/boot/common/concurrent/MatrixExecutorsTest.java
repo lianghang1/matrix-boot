@@ -13,18 +13,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * ScaffoldExecutors 透传语义测试：验证 TTL 上下文随任务提交正确传递与清理。
+ * MatrixExecutors 透传语义测试：验证 TTL 上下文随任务提交正确传递与清理。
  *
  * @author lianghang
  */
-class ScaffoldExecutorsTest {
+class MatrixExecutorsTest {
 
     private final TransmittableThreadLocal<String> holder = new TransmittableThreadLocal<>();
 
     @Test
     void decoratedPoolTransmitsSnapshotAndReplays() throws Exception {
         ExecutorService rawPool = Executors.newFixedThreadPool(1);
-        ExecutorService pool = ScaffoldExecutors.decorate(rawPool);
+        ExecutorService pool = MatrixExecutors.decorate(rawPool);
 
         holder.set("tenant-A");
         AtomicReference<String> seen1 = new AtomicReference<>();
@@ -36,7 +36,7 @@ class ScaffoldExecutorsTest {
 
         assertEquals("tenant-A", seen1.get());
         assertEquals("tenant-B", seen2.get());
-        assertTrue(ScaffoldExecutors.isTtlWrapped(pool));
+        assertTrue(MatrixExecutors.isTtlWrapped(pool));
 
         holder.remove();
         rawPool.shutdownNow();
@@ -52,7 +52,7 @@ class ScaffoldExecutorsTest {
         AtomicReference<String> seen = new AtomicReference<>("sentinel");
         rawPool.submit(() -> seen.set(holder.get())).get(5, TimeUnit.SECONDS);
 
-        // 未包装的裸池 + 复用线程：读不到提交线程的值（这正是必须经 ScaffoldExecutors 包装的原因）
+        // 未包装的裸池 + 复用线程：读不到提交线程的值（这正是必须经 MatrixExecutors 包装的原因）
         assertNull(seen.get());
 
         holder.remove();

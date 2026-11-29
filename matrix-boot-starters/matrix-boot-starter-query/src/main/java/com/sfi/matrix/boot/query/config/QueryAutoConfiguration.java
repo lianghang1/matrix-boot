@@ -7,7 +7,7 @@ import cn.zhxu.bs.implement.BaseSearcher;
 import com.sfi.matrix.boot.query.QueryUtilsX;
 import com.sfi.matrix.boot.query.QueryInterceptor;
 import com.sfi.matrix.boot.query.aspect.IncludeDeletedAspect;
-import com.sfi.matrix.boot.query.plan.ScaffoldMetaResolver;
+import com.sfi.matrix.boot.query.plan.MatrixMetaResolver;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Bean;
 /**
  * 动态检索自动配置：
  * <ol>
- *   <li>把 {@link ScaffoldMetaResolver} 挂到 BeanSearcher / MapSearcher（支持 QueryPlanX 注解合成）</li>
+ *   <li>把 {@link MatrixMetaResolver} 挂到 BeanSearcher / MapSearcher（支持 QueryPlanX 注解合成）</li>
  *   <li>初始化 {@link QueryUtilsX} 静态门面</li>
  *   <li>装配逻辑删除过滤器 {@link DeletedParamFilter} 与豁免切面 {@link IncludeDeletedAspect}</li>
  * </ol>
@@ -90,7 +90,7 @@ public class QueryAutoConfiguration {
                 java.util.Map<String, Object> defaults = new java.util.HashMap<>();
                 defaults.put("bean-searcher.params.separator", "_");
                 env.getPropertySources().addLast(
-                        new org.springframework.core.env.MapPropertySource("scaffoldQueryParamDefaults", defaults));
+                        new org.springframework.core.env.MapPropertySource("matrixQueryParamDefaults", defaults));
             }
         };
     }
@@ -104,7 +104,7 @@ public class QueryAutoConfiguration {
         public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
             if (bean instanceof BaseSearcher) {
                 BaseSearcher searcher = (BaseSearcher) bean;
-                searcher.setMetaResolver(new ScaffoldMetaResolver(searcher.getMetaResolver()));
+                searcher.setMetaResolver(new MatrixMetaResolver(searcher.getMetaResolver()));
             }
             return bean;
         }

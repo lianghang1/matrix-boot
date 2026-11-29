@@ -37,9 +37,9 @@ public class WsAutoConfiguration {
     }
 
     @Bean
-    public ScaffoldWebSocketHandler scaffoldWebSocketHandler(WsSessionRegistry registry,
+    public MatrixWebSocketHandler matrixWebSocketHandler(WsSessionRegistry registry,
                                                              ObjectProvider<WsMessageListener> listenerProvider) {
-        return new ScaffoldWebSocketHandler(registry, listenerProvider.orderedStream()
+        return new MatrixWebSocketHandler(registry, listenerProvider.orderedStream()
                 .collect(java.util.stream.Collectors.toList()));
     }
 
@@ -62,7 +62,7 @@ public class WsAutoConfiguration {
 
         @Bean
         public WsEndpointConfig wsEndpointConfig(WsProperties properties, WsSessionRegistry registry,
-                                                 ScaffoldWebSocketHandler handler,
+                                                 MatrixWebSocketHandler handler,
                                                  com.sfi.matrix.boot.starter.security.token.TokenService tokenService) {
             return new WsEndpointConfig(properties, registry, handler,
                     new WsHandshakeInterceptor(tokenService));
@@ -76,7 +76,7 @@ public class WsAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(WsEndpointConfig.class)
         public WsEndpointConfig wsEndpointConfig(WsProperties properties, WsSessionRegistry registry,
-                                                 ScaffoldWebSocketHandler handler) {
+                                                 MatrixWebSocketHandler handler) {
             return new WsEndpointConfig(properties, registry, handler, null);
         }
     }
@@ -87,11 +87,11 @@ public class WsAutoConfiguration {
 
         private final WsProperties properties;
         private final WsSessionRegistry registry;
-        private final ScaffoldWebSocketHandler handler;
+        private final MatrixWebSocketHandler handler;
         private final HandshakeInterceptor handshakeInterceptor;
 
         WsEndpointConfig(WsProperties properties, WsSessionRegistry registry,
-                         ScaffoldWebSocketHandler handler, HandshakeInterceptor handshakeInterceptor) {
+                         MatrixWebSocketHandler handler, HandshakeInterceptor handshakeInterceptor) {
             this.properties = properties;
             this.registry = registry;
             this.handler = handler;

@@ -199,10 +199,10 @@ public class JobRegistrar implements SmartInitializingSingleton {
     public static ThreadPoolTaskScheduler buildScheduler(int poolSize) {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(poolSize);
-        scheduler.setThreadNamePrefix("scaffold-job-");
+        scheduler.setThreadNamePrefix("matrix-job-");
         scheduler.setWaitForTasksToCompleteOnShutdown(true);
         scheduler.setAwaitTerminationSeconds(30);
-        scheduler.setErrorHandler(t -> LoggerFactory.getLogger("scaffold-job-error")
+        scheduler.setErrorHandler(t -> LoggerFactory.getLogger("matrix-job-error")
                 .error("[job] 调度器捕获未处理异常", t));
         return scheduler;
     }

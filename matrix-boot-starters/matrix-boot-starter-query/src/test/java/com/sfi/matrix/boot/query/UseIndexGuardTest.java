@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.query;
 
-import com.sfi.matrix.boot.query.plan.ScaffoldMetaResolver;
+import com.sfi.matrix.boot.query.plan.MatrixMetaResolver;
 import com.sfi.matrix.boot.query.plan.annotation.JoinTableX;
 import com.sfi.matrix.boot.query.plan.annotation.TableX;
 import org.junit.jupiter.api.AfterEach;
@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class UseIndexGuardTest {
 
-    private final ScaffoldMetaResolver resolver = new ScaffoldMetaResolver(null);
+    private final MatrixMetaResolver resolver = new MatrixMetaResolver(null);
 
     @AfterEach
     void cleanUp() {

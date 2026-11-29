@@ -2,8 +2,8 @@ package com.sfi.matrix.boot.starter.test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.test.annotation.ScaffoldWebSlice;
-import com.sfi.matrix.boot.starter.test.client.ScaffoldMockMvc;
+import com.sfi.matrix.boot.starter.test.annotation.MatrixWebSlice;
+import com.sfi.matrix.boot.starter.test.client.MatrixMockMvc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -15,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code @ScaffoldWebSlice} 切片自证测试：验证被测 Controller 天然继承
+ * {@code @MatrixWebSlice} 切片自证测试：验证被测 Controller 天然继承
  * 生产级横切层（traceId / 统一异常响应 / 校验映射），且环境零外部依赖。
  *
  * @author lianghang
  */
-@ScaffoldWebSlice(controllers = DemoController.class)
+@MatrixWebSlice(controllers = DemoController.class)
 class WebSliceTest {
 
     /**
@@ -35,13 +35,13 @@ class WebSliceTest {
 
         /** 业务方通常这样包一层：把助手注册成 Bean，测试内直接注入使用。 */
         @Bean
-        ScaffoldMockMvc scaffoldMockMvc(org.springframework.test.web.servlet.MockMvc mockMvc, ObjectMapper om) {
-            return new ScaffoldMockMvc(mockMvc, om);
+        MatrixMockMvc matrixMockMvc(org.springframework.test.web.servlet.MockMvc mockMvc, ObjectMapper om) {
+            return new MatrixMockMvc(mockMvc, om);
         }
     }
 
     @Autowired
-    private ScaffoldMockMvc mvc;
+    private MatrixMockMvc mvc;
 
     @Test
     void rawEndpointReachable() {

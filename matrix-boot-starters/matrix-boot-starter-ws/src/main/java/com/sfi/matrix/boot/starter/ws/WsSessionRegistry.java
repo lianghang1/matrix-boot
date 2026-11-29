@@ -13,7 +13,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 /**
  * WebSocket 会话注册表：按 accountId 管理本机全部在线会话。
  *
- * <p>会话断开由 {@link ScaffoldWebSocketHandler} 回调摘除；
+ * <p>会话断开由 {@link MatrixWebSocketHandler} 回调摘除；
  * 与 SSE 注册表语义一致——本机视角，多实例经推送层转发，本类不做跨节点。</p>
  *
  * @author lianghang

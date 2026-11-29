@@ -15,7 +15,7 @@ import java.time.LocalDate;
  *
  * <p>实现要点：</p>
  * <ul>
- *   <li>序列 key 内嵌日期段（{@code scaffold:serial:ORD:20261031}），
+ *   <li>序列 key 内嵌日期段（{@code matrix:serial:ORD:20261031}），
  *       跨日天然重置归零，无需定时清理；</li>
  *   <li>自增走 {@link RedisOps#increment}，多实例并发取号不重号；</li>
  *   <li>首个序号（incr 返回 1）时补 TTL——key 自带日期所以 TTL 只是兜底回收，

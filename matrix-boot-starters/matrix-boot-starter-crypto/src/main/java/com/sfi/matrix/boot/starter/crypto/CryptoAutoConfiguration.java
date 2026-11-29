@@ -19,10 +19,10 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>配置示例：</p>
  * <pre>
- * scaffold:
+ * matrix:
  *   crypto:
  *     type: SM4            # 信创环境切国密；默认 AES
- *     key: ${SCAFFOLD_CRYPTO_KEY}
+ *     key: ${MATRIX_CRYPTO_KEY}
  * </pre>
  *
  * @author lianghang
@@ -44,7 +44,7 @@ public class CryptoAutoConfiguration {
                     "matrix-boot.crypto.key 未配置：敏感字段加密需要密钥，请通过环境变量注入（参考 .env.example）");
         }
         if (DEV_DEFAULT_KEY.equals(properties.getKey())) {
-            log.warn("[crypto] 正在使用开发默认密钥，密文不具备保密性——生产/信创环境必须设置 SCAFFOLD_CRYPTO_KEY 环境变量");
+            log.warn("[crypto] 正在使用开发默认密钥，密文不具备保密性——生产/信创环境必须设置 MATRIX_CRYPTO_KEY 环境变量");
         }
         boolean sm4 = "SM4".equalsIgnoreCase(properties.getType());
         DataCipher cipher = sm4

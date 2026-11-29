@@ -1,1 +1,1 @@
-com.sfi.matrix.boot.starter.liquibase.config.ScaffoldLiquibaseAutoConfiguration
+com.sfi.matrix.boot.starter.liquibase.config.MatrixLiquibaseAutoConfiguration

@@ -1,1 +1,1 @@
-com.sfi.matrix.boot.starter.security.config.ScaffoldSecurityAutoConfiguration
+com.sfi.matrix.boot.starter.security.config.MatrixSecurityAutoConfiguration

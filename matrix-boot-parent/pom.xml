@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
     <name>matrix-boot-parent</name>
     <description>外部项目统一父 POM：继承即获得全家桶版本管理（经 BOM 导入）+ 统一插件配置。
-        项目仓库只放业务差异代码与启动宿主，框架能力一律走 scaffold 版本号。</description>
+        项目仓库只放业务差异代码与启动宿主，框架能力一律走 matrix 版本号。</description>
 
     <properties>
         <java.version>1.8</java.version>
@@ -26,7 +26,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- 一把梭导入：Spring Boot 官方 BOM + 三方钉版 + scaffold 自产模块版本，全部由 BOM 唯一出口 -->
+            <!-- 一把梭导入：Spring Boot 官方 BOM + 三方钉版 + matrix 自产模块版本，全部由 BOM 唯一出口 -->
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-dependencies</artifactId>
