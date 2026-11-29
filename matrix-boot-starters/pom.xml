@@ -17,6 +17,7 @@
 
     <modules>
         <module>matrix-boot-starter-web</module>
+        <module>matrix-boot-starter-crud</module>
         <module>matrix-boot-starter-log</module>
         <module>matrix-boot-starter-ip</module>
         <module>matrix-boot-starter-data-jpa</module>

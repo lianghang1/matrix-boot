@@ -13,7 +13,7 @@
     <artifactId>matrix-boot-starter-web</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-web</name>
-    <description>Web 封装：traceId 全链路 / 统一响应与全局异常 / 访问日志 / Jackson / CORS</description>
+    <description>Web 封装：traceId 全链路 / 统一响应与全局异常 / 访问日志 / Jackson / CORS（纯 HTTP 层，不含 CRUD 与数据访问）</description>
 
     <dependencies>
         <dependency>
@@ -36,15 +36,6 @@
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-ip</artifactId>
-        </dependency>
-        <!-- 通用 CRUD 控制层基类：list 走 QuerySupport，save/delete 走 BaseService -->
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-query</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

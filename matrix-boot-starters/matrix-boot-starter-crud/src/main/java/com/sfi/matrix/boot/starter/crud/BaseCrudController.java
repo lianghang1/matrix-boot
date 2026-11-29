@@ -1,4 +1,4 @@
-package com.sfi.matrix.boot.starter.web.crud;
+package com.sfi.matrix.boot.starter.crud;
 
 import com.sfi.matrix.boot.common.request.IdRequest;
 import com.sfi.matrix.boot.common.result.PageResult;

@@ -69,6 +69,11 @@
             </dependency>
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-crud</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-ip</artifactId>
                 <version>${project.version}</version>
             </dependency>
