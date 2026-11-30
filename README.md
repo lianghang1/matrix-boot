@@ -19,7 +19,8 @@ matrix-boot/
     ├── matrix-boot-starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
     ├── matrix-boot-starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
     ├── matrix-boot-starter-security      认证鉴权：SecurityFilterChain + @Anonymous + @RequirePerm 方法级授权 + token 会话(Redis) / 身份上下文
-    ├── matrix-boot-starter-redis         Redis 基建：RedisOps 薄门面(TTL 强制) + SerialOps 单号 + Caffeine L1 / Redis L2 两级缓存
+    ├── matrix-boot-starter-redis         Redis 基建：RedisOps 薄门面(TTL 强制) + SerialOps 单号
+    ├── matrix-boot-starter-cache         Spring Cache 两级实现：Caffeine L1 + Redis L2，Redis 缺席退化纯内存（独立于 redis starter）
     ├── matrix-boot-starter-protection-core 服务保护轻量核：AbuseGuard / RedisLockUtil（供 job / message 复用）
     ├── matrix-boot-starter-protection    限流 / 幂等 / 分布式锁（注解切面）
     ├── matrix-boot-starter-job           AbstractJob 定时任务体系（执行日志 / 分布式锁）

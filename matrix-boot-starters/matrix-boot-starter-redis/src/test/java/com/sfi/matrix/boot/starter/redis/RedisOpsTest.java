@@ -137,4 +137,17 @@ class RedisOpsTest {
         assertTrue(redisOps.setIfAbsent("k", "v", Duration.ofSeconds(10)));
         assertThrows(IllegalArgumentException.class, () -> redisOps.setIfAbsent("k", "v", null));
     }
+
+    @Test
+    void stringShouldRoundtripViaJson() {
+        // 字符串统一走 JSON：写入带引号，读回对称，杜绝「裸存 + JSON 读」不对称
+        redisOps.set("s", "hello", Duration.ofSeconds(10));
+        ArgumentCaptor<String> raw = ArgumentCaptor.forClass(String.class);
+        verify(valueOps).set(eq("s"), raw.capture(), eq(Duration.ofSeconds(10)));
+        assertEquals("\"hello\"", raw.getValue());
+
+        when(valueOps.get("s")).thenReturn(raw.getValue());
+        assertEquals("hello", redisOps.get("s", String.class));
+        assertEquals("hello", redisOps.getString("s"));
+    }
 }

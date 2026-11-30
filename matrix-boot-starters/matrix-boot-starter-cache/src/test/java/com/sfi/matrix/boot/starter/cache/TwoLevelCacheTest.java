@@ -1,4 +1,4 @@
-package com.sfi.matrix.boot.starter.redis.cache;
+package com.sfi.matrix.boot.starter.cache;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Caffeine;

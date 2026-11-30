@@ -121,6 +121,11 @@
             </dependency>
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
+                <artifactId>matrix-boot-starter-cache</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-job</artifactId>
                 <version>${project.version}</version>
             </dependency>

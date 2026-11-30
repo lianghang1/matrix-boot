@@ -12,7 +12,8 @@ import java.util.stream.Collectors;
 /**
  * Redis 薄门面：管 80% 高频操作，把「正确的事」做成默认——
  * <ul>
- *   <li>对象自动 JSON 序列化/反序列化（统一走 {@link JsonUtils}，与 web 层行为一致）</li>
+ *   <li>所有值（含字符串）统一 JSON 序列化/反序列化，走 {@link JsonUtils} 与 web 层同一套语义；
+ *       杜绝「存裸串、读按 JSON 解析」的读写不对称</li>
  *   <li><b>TTL 强制</b>：{@code set} 系列必须显式传 TTL，传 {@link Duration#ZERO} 才表示永久——
  *       从 API 层杜绝「忘设过期」导致的 key 永久泄漏</li>
  *   <li>key 规约：前缀一律引用 {@link com.sfi.matrix.boot.common.constant.RedisKeys} 常量，禁止裸字符串</li>
@@ -46,8 +47,7 @@ public class RedisOps {
      */
     public void set(String key, Object value, Duration ttl) {
         requireTtl(ttl);
-        String json = value instanceof String ? (String) value : JsonUtils.toJson(value);
-        redisTemplate.opsForValue().set(key, json, ttl);
+        redisTemplate.opsForValue().set(key, JsonUtils.toJson(value), ttl);
     }
 
     /**
@@ -57,19 +57,19 @@ public class RedisOps {
      */
     public boolean setIfAbsent(String key, Object value, Duration ttl) {
         requireTtl(ttl);
-        String json = value instanceof String ? (String) value : JsonUtils.toJson(value);
-        return Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(key, json, ttl));
+        return Boolean.TRUE.equals(
+                redisTemplate.opsForValue().setIfAbsent(key, JsonUtils.toJson(value), ttl));
     }
 
     /** 读对象（自动反序列化）；key 不存在返回 null */
     public <T> T get(String key, Class<T> type) {
         String json = redisTemplate.opsForValue().get(key);
-        return json == null ? null : JsonUtils.fromJson(json, type);
+        return JsonUtils.fromJson(json, type);
     }
 
-    /** 读原始字符串；key 不存在返回 null */
+    /** 读字符串值（与 set 对称，经 JSON 反序列化）；key 不存在返回 null */
     public String getString(String key) {
-        return redisTemplate.opsForValue().get(key);
+        return get(key, String.class);
     }
 
     /** 读后即删（一次性消费），返回消费到的对象；常用于验证码 / 一次性凭证 */
@@ -90,7 +90,7 @@ public class RedisOps {
         return Boolean.TRUE.equals(redisTemplate.expire(key, ttl));
     }
 
-    /** 查剩余存活时间；key 不存在返回 null，永久 key 返回 -1 */
+    /** 查剩余存活时间；key 不存在返回 null，永久 key 返回 -1 秒 */
     public Duration getExpire(String key) {
         Long seconds = redisTemplate.getExpire(key);
         return seconds == null ? null : Duration.ofSeconds(seconds);
@@ -130,8 +130,7 @@ public class RedisOps {
     /** 写 hash 字段；{@code ttl} 为整个 hash 的过期时间，ZERO 表示永久 */
     public void hSet(String key, String field, Object value, Duration ttl) {
         requireTtl(ttl);
-        String json = value instanceof String ? (String) value : JsonUtils.toJson(value);
-        redisTemplate.opsForHash().put(key, field, json);
+        redisTemplate.opsForHash().put(key, field, JsonUtils.toJson(value));
         if (!Duration.ZERO.equals(ttl)) {
             redisTemplate.expire(key, ttl);
         }

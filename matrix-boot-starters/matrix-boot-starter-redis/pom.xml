@@ -13,7 +13,7 @@
     <artifactId>matrix-boot-starter-redis</artifactId>
     <packaging>jar</packaging>
     <name>matrix-boot-starter-redis</name>
-    <description>Redis 基建：RedisOps 薄门面（统一 JSON 序列化 + TTL 强制）+ SerialOps 业务单号 + Caffeine L1 / Redis L2 两级缓存（Spring Cache 抽象，@Cacheable 开箱）。低频结构化操作（hash/list/zset）直透标准 RedisTemplate</description>
+    <description>Redis 基建：RedisOps 薄门面（统一 JSON 序列化 + TTL 强制）+ SerialOps 业务单号。低频结构化操作（hash/list/zset）直透标准 RedisTemplate。缓存抽象见 starter-cache</description>
 
     <dependencies>
         <dependency>
@@ -23,14 +23,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-cache</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.ben-manes.caffeine</groupId>
-            <artifactId>caffeine</artifactId>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
