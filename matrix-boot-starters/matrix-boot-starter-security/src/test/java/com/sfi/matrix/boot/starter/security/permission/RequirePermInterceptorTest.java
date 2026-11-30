@@ -108,6 +108,61 @@ class RequirePermInterceptorTest {
         assertThatCode(() -> handle(handler(new DemoService(), "publicApi"))).doesNotThrowAnyException();
     }
 
+    @Test
+    void crudSlotPicksCodeBySlotNotMethodName() throws Exception {
+        // 槽位显式映射：save 方法取 @CrudPerm.save()，list 取 list()，与拼方法名无关
+        HandlerMethod save = handler(new CrudController(), "save");
+        login("system:user:save");
+        assertThatCode(() -> handle(save)).doesNotThrowAnyException();
+
+        LoginContext.clear();
+        login("system:user:list");
+        BizException e = catchThrowableOfType(() -> handle(save), BizException.class);
+        assertThat(e.getErrorCode().getCode()).isEqualTo(1003);
+        assertThat(e).hasMessageContaining("system:user:save");
+    }
+
+    @Test
+    void crudSlotReadWriteSeparation() throws Exception {
+        // list 用 list 码，save 用 save 码，两者互不串
+        login("system:user:list");
+        assertThatCode(() -> handle(handler(new CrudController(), "list"))).doesNotThrowAnyException();
+        BizException e = catchThrowableOfType(
+                () -> handle(handler(new CrudController(), "save")), BizException.class);
+        assertThat(e).isNotNull();
+    }
+
+    @Test
+    void crudSlotWorksOnInheritedMethod() throws Exception {
+        // 槽位标在基类方法上，子类不重写也生效
+        login("system:user:delete");
+        assertThatCode(() -> handle(handler(new CrudController(), "delete"))).doesNotThrowAnyException();
+
+        LoginContext.clear();
+        BizException e = catchThrowableOfType(
+                () -> handle(handler(new CrudController(), "delete")), BizException.class);
+        assertThat(e.getErrorCode().getCode()).isEqualTo(1001);
+    }
+
+    @Test
+    void crudSlotStillWorksWhenSubclassOverrides() throws Exception {
+        // 子类重写 save（不重复标槽位），沿继承链仍能找到基类的 @CrudPermSlot
+        login("system:user:save");
+        assertThatCode(() -> handle(handler(new OverrideCrudController(), "save"))).doesNotThrowAnyException();
+
+        LoginContext.clear();
+        BizException e = catchThrowableOfType(
+                () -> handle(handler(new OverrideCrudController(), "save")), BizException.class);
+        assertThat(e).isNotNull();
+    }
+
+    @Test
+    void methodLevelRequirePermOverridesCrudSlot() throws Exception {
+        // 自定义端点用方法级 @RequirePerm，优先于类级 @CrudPerm 的槽位
+        login("system:user:export");
+        assertThatCode(() -> handle(handler(new CrudController(), "export"))).doesNotThrowAnyException();
+    }
+
     private void login(String... permissions) {
         LoginUser user = new LoginUser();
         user.setAccountId(1L);
@@ -143,5 +198,44 @@ class RequirePermInterceptorTest {
 
     @RequirePerm("system:dept:list")
     public static class InheritedService extends BaseService {
+    }
+
+    /** 模拟 CRUD 基类：槽位标在方法上，权限码在子类类级声明。 */
+    public static abstract class AbstractCrudController {
+        @CrudPermSlot(CrudSlot.LIST)
+        public String list() { return "ok"; }
+
+        @CrudPermSlot(CrudSlot.GET)
+        public String get() { return "ok"; }
+
+        @CrudPermSlot(CrudSlot.SAVE)
+        public String save() { return "ok"; }
+
+        @CrudPermSlot(CrudSlot.DELETE)
+        public String delete() { return "ok"; }
+
+        public String export() { return "ok"; }
+    }
+
+    @CrudPerm(
+            list = "system:user:list",
+            get = "system:user:list",
+            save = "system:user:save",
+            delete = "system:user:delete")
+    public static class CrudController extends AbstractCrudController {
+        @RequirePerm("system:user:export")
+        @Override
+        public String export() { return "ok"; }
+    }
+
+    /** 子类重写 save 且不重复标槽位，验证沿继承链查找 @CrudPermSlot 仍生效。 */
+    @CrudPerm(
+            list = "system:user:list",
+            get = "system:user:list",
+            save = "system:user:save",
+            delete = "system:user:delete")
+    public static class OverrideCrudController extends AbstractCrudController {
+        @Override
+        public String save() { return "ok"; }
     }
 }

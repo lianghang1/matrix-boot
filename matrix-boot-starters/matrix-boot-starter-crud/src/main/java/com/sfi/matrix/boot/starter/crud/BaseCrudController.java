@@ -7,6 +7,8 @@ import com.sfi.matrix.boot.common.util.JsonUtils;
 import com.sfi.matrix.boot.common.util.PageParams;
 import com.sfi.matrix.boot.query.QueryUtilsX;
 import com.sfi.matrix.boot.query.filter.QueryFilterX;
+import com.sfi.matrix.boot.starter.security.permission.CrudPermSlot;
+import com.sfi.matrix.boot.starter.security.permission.CrudSlot;
 import com.sfi.matrix.boot.starter.data.jpa.entity.BaseEntity;
 import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
 import org.springframework.core.ResolvableType;
@@ -29,10 +31,10 @@ import java.util.List;
  * {@code BaseService}，Controller 继承本类并在构造器把 Service 与实体 Class 传给 super，
  * 四个端点即自动生成。</p>
  *
- * <p><b>它不做什么</b>：权限（由子类 controller 的 {@code @RequirePerm} 控制——类级
- * 一次覆盖全部端点，需读写分离时覆盖方法标方法级注解）、审计、业务规则、字段映射
- * 差异、plan 白名单以外的判断——这些都不进基类。写操作带业务规则（加密/兜底/复杂
- * 装配）的资源不接本基类，直接手写 Controller。</p>
+ * <p><b>它不做什么</b>：权限码值（由子类 controller 类级 {@code @CrudPerm} 按槽位声明）、
+ * 审计、业务规则、字段映射差异、plan 白名单以外的判断——这些都不进基类。本基类只在
+ * 五个端点上标 {@link CrudPermSlot} 声明槽位，不含任何权限码常量或判断逻辑；写操作带
+ * 业务规则（加密/兜底/复杂装配）的资源不接本基类，直接手写 Controller。</p>
  *
  * <p><b>四处可覆盖点</b>（默认实现即通用行为）：</p>
  * <ol>
@@ -62,12 +64,14 @@ public abstract class BaseCrudController<E extends BaseEntity, D, S extends Base
     }
 
     /** 列表/分页：默认查子类实体；带 plan 时查白名单检索模型。 */
+    @CrudPermSlot(CrudSlot.LIST)
     @GetMapping("/list")
     public R<PageResult<?>> list(HttpServletRequest request) {
         return R.ok(doList(null, request));
     }
 
     /** 按 plan 列表：plan 只能是 @QueryPlanX 白名单内的类 SimpleName。 */
+    @CrudPermSlot(CrudSlot.LIST)
     @GetMapping("/list/{plan}")
     public R<PageResult<?>> listByPlan(@PathVariable String plan, HttpServletRequest request) {
         return R.ok(doList(plan, request));
@@ -86,6 +90,7 @@ public abstract class BaseCrudController<E extends BaseEntity, D, S extends Base
     }
 
     /** 详情：逻辑删除过滤由 BaseService 保证，查不到返回 null。返回 R<?> 以便子类经 detailOf 转 VO。 */
+    @CrudPermSlot(CrudSlot.GET)
     @GetMapping("/get")
     public R<?> get(@RequestParam Long id) {
         E entity = service.get(id);
@@ -93,12 +98,14 @@ public abstract class BaseCrudController<E extends BaseEntity, D, S extends Base
     }
 
     /** 新增/修改：DTO → 实体 → 通用 save；业务差异在 Service 子类覆盖。 */
+    @CrudPermSlot(CrudSlot.SAVE)
     @PostMapping("/save")
     public R<E> save(@Valid @RequestBody D dto) {
         return R.ok(service.save(toEntity(dto)));
     }
 
     /** 删除：删除前钩子 → 逻辑删除。 */
+    @CrudPermSlot(CrudSlot.DELETE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         beforeDelete(req.getId());

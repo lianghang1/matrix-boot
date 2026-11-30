@@ -18,7 +18,10 @@ import javax.servlet.http.HttpServletResponse;
  * <ol>
  *   <li>非 HandlerMethod（静态资源等）放行；</li>
  *   <li>{@code @Anonymous} 标记的方法/类短路放行（认证边界已 permitAll）；</li>
- *   <li>方法级 {@code @RequirePerm} 优先，其次类级（controller 子类，含继承方法）；</li>
+ *   <li>方法级 {@code @RequirePerm} 优先——覆盖一切，用于自定义端点；</li>
+ *   <li>端点方法带 {@link CrudPermSlot} 时，按槽位从类级 {@link CrudPerm} 取码（显式映射，
+ *       继承方法同样生效），实现 CRUD 读写分离；</li>
+ *   <li>类级 {@code @RequirePerm}（非 CRUD 的普通 controller）；</li>
  *   <li>无注解放行；有注解按 ANY/ALL 调 {@link PermissionChecker} 裁决，无权抛 403。</li>
  * </ol>
  *
@@ -45,20 +48,56 @@ public class RequirePermInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        // 方法级覆盖类级；类级从 bean 类型取（controller 子类），对继承方法同样有效
+        // 1) 方法级 @RequirePerm 优先——覆盖一切，用于自定义端点
         RequirePerm ann = AnnotatedElementUtils.findMergedAnnotation(hm.getMethod(), RequirePerm.class);
-        if (ann == null) {
-            ann = AnnotatedElementUtils.findMergedAnnotation(hm.getBeanType(), RequirePerm.class);
-        }
-        if (ann == null || ann.value().length == 0) {
+        if (ann != null && ann.value().length > 0) {
+            decide(ann);
             return true;
         }
 
+        // 2) CRUD 端点：方法上的 @CrudPermSlot 决定槽位，从类级 @CrudPerm 取对应码。
+        //    槽位标在基类端点上，findMergedAnnotation 沿继承方法链查找，子类重写仍生效。
+        CrudPermSlot slot = AnnotatedElementUtils.findMergedAnnotation(hm.getMethod(), CrudPermSlot.class);
+        if (slot != null) {
+            CrudPerm crud = AnnotatedElementUtils.findMergedAnnotation(hm.getBeanType(), CrudPerm.class);
+            if (crud != null) {
+                String code = codeOf(crud, slot.value());
+                if (code != null && !code.isEmpty()) {
+                    permissionChecker.require(code);
+                }
+                return true;
+            }
+        }
+
+        // 3) 类级 @RequirePerm（非 CRUD 的普通 controller），从 bean 类型取
+        ann = AnnotatedElementUtils.findMergedAnnotation(hm.getBeanType(), RequirePerm.class);
+        if (ann != null && ann.value().length > 0) {
+            decide(ann);
+        }
+        return true;
+    }
+
+    /** 按槽位从 {@link CrudPerm} 取权限码——显式映射，不依赖方法名。 */
+    private static String codeOf(CrudPerm crud, CrudSlot slot) {
+        switch (slot) {
+            case LIST:
+                return crud.list();
+            case GET:
+                return crud.get();
+            case SAVE:
+                return crud.save();
+            case DELETE:
+                return crud.delete();
+            default:
+                return null;
+        }
+    }
+
+    private void decide(RequirePerm ann) {
         if (ann.mode() == RequirePerm.Mode.ALL) {
             permissionChecker.requireAll(ann.value());
         } else {
             permissionChecker.require(ann.value());
         }
-        return true;
     }
 }
