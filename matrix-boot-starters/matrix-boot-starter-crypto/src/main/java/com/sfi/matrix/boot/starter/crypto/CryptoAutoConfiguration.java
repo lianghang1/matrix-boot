@@ -6,6 +6,7 @@ import com.sfi.matrix.boot.common.crypto.DataCipherHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,6 +30,10 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @EnableConfigurationProperties(CryptoPropertiesHolder.class)
+// 只在配置了 crypto.key 时装配存储加密：未配置说明该应用不用字段级存储加密，
+// 不应强制要求密钥（security 依赖本 starter 后，无条件装配会让纯安全场景启动失败）。
+// 真用了 @Convert 但漏配 key 时，DataCipherHolder.get() 会给出明确报错。
+@ConditionalOnProperty(prefix = "matrix-boot.crypto", name = "key")
 public class CryptoAutoConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(CryptoAutoConfiguration.class);

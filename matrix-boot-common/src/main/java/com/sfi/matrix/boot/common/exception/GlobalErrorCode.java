@@ -23,6 +23,9 @@ public enum GlobalErrorCode implements ErrorCode {
     CONFLICT(1409, "请求冲突或重复提交", 409),
     TOO_MANY_REQUESTS(1429, "请求过于频繁，请稍后再试", 429),
 
+    /** 接口传输加解密失败：密钥缺失/不匹配、密文损坏、重放或时间戳越界。 */
+    CRYPTO_ERROR(1430, "请求数据解密失败", 400),
+
     SYSTEM_ERROR(1500, "系统繁忙，请稍后再试", 500),
     SERVICE_UNAVAILABLE(1501, "服务暂不可用", 503);
 

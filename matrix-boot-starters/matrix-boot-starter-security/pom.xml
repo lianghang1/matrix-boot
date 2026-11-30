@@ -20,6 +20,11 @@
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-common</artifactId>
         </dependency>
+        <!-- 接口传输加解密：CryptoUtils 通用算法工具 + 非对称密钥加载 -->
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-crypto</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-data-jpa</artifactId>
@@ -71,7 +76,7 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- @ApiEncrypt Advice：RequestBody/ResponseBodyAdvice 由 spring-webmvc 提供（宿主应用必有） -->
+        <!-- @ApiCrypto Advice：RequestBody/ResponseBodyAdvice 由 spring-webmvc 提供（宿主应用必有） -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>

@@ -86,17 +86,6 @@ public class MatrixSecurityAutoConfiguration {
         ServletUtils.writeJSON(response, R.fail(errorCode));
     }
 
-    @Bean
-    public com.sfi.matrix.boot.starter.security.apiencrypt.ApiEncryptRequestBodyAdvice apiEncryptRequestBodyAdvice() {
-        return new com.sfi.matrix.boot.starter.security.apiencrypt.ApiEncryptRequestBodyAdvice();
-    }
-
-    @Bean
-    public com.sfi.matrix.boot.starter.security.apiencrypt.ApiEncryptResponseBodyAdvice apiEncryptResponseBodyAdvice(
-            com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
-        return new com.sfi.matrix.boot.starter.security.apiencrypt.ApiEncryptResponseBodyAdvice(objectMapper);
-    }
-
     /** 权限裁决器（编程式 has/require 与 URL 拦截器共用）。 */
     @Bean
     public PermissionChecker permissionChecker() {
