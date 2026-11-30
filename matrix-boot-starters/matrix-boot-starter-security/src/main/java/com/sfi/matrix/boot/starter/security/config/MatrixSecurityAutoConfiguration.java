@@ -134,13 +134,19 @@ public class MatrixSecurityAutoConfiguration {
 
     @Bean
     public WebMvcConfigurer permissionInterceptorsConfigurer(
-            UrlPermissionInterceptor urlInterceptor, RequirePermInterceptor requirePermInterceptor) {
+            UrlPermissionInterceptor urlInterceptor, RequirePermInterceptor requirePermInterceptor,
+            SecurityProperties properties) {
         return new WebMvcConfigurer() {
             @Override
             public void addInterceptors(InterceptorRegistry registry) {
-                // @RequirePerm 注解鉴权为主，先裁决；URL 拦截器为过渡双保险，后裁决
-                registry.addInterceptor(requirePermInterceptor).addPathPatterns("/**");
-                registry.addInterceptor(urlInterceptor).addPathPatterns("/**");
+                // 一个系统约定一种模式，启动期只挂对应的一套拦截器，两种授权不混用。
+                // 用枚举判断而非 @ConditionalOnProperty：yml 写 code/CODE/Code 都能绑定，
+                // 大小写无关； Bean 本身保持存在（无副作用），只是不入 MVC 处理链。
+                if (properties.getPermissionMode() == SecurityProperties.PermissionMode.URL) {
+                    registry.addInterceptor(urlInterceptor).addPathPatterns("/**");
+                } else {
+                    registry.addInterceptor(requirePermInterceptor).addPathPatterns("/**");
+                }
             }
         };
     }

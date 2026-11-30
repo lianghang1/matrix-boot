@@ -13,10 +13,21 @@ import java.util.List;
  * 其余请求一律 {@code authenticated()}，fail-closed。
  * token 会话、防刷、验证码等认证组件的配置在各组件自己的前缀下。</p>
  *
+ * <p>{@code permission-mode} 决定业务授权挂哪套拦截器，启动期一次性装配，
+ * 一个系统约定用一种模式，不做运行时切换：{@code code}（默认）只挂
+ * {@link com.sfi.matrix.boot.starter.security.permission.RequirePermInterceptor}，
+ * {@code url} 只挂 {@link com.sfi.matrix.boot.starter.security.permission.UrlPermissionInterceptor}。</p>
+ *
  * @author lianghang
  */
 @ConfigurationProperties(prefix = "matrix-boot.security")
 public class SecurityProperties {
+
+    /**
+     * 业务授权模式，默认 {@link PermissionMode#CODE}。
+     * 两种模式互斥，启动期由自动配置按此值条件注册对应拦截器，只挂一套。
+     */
+    private PermissionMode permissionMode = PermissionMode.CODE;
 
     /** 兜底白名单（ant 风格）：注解覆盖不到的路径，如 /static/** */
     private List<String> permitUrls = new ArrayList<>();
@@ -82,6 +93,21 @@ public class SecurityProperties {
         public void setRequireLetterAndDigit(boolean requireLetterAndDigit) {
             this.requireLetterAndDigit = requireLetterAndDigit;
         }
+    }
+
+    public enum PermissionMode {
+        /** 权限码模式：@RequirePerm / @CrudPerm 声明式授权（默认，推荐） */
+        CODE,
+        /** URL 模式：sys_menu.api_pattern → permission 动态规则授权 */
+        URL
+    }
+
+    public PermissionMode getPermissionMode() {
+        return permissionMode;
+    }
+
+    public void setPermissionMode(PermissionMode permissionMode) {
+        this.permissionMode = permissionMode;
     }
 
     public List<String> getPermitUrls() {

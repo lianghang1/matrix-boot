@@ -18,7 +18,7 @@ matrix-boot/
     ├── matrix-boot-starter-liquibase     Liquibase 集成：国产库 Database 派生 / 多数据源按库迁移（可选）
     ├── matrix-boot-starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
     ├── matrix-boot-starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
-    ├── matrix-boot-starter-security      认证鉴权：SecurityFilterChain + @Anonymous + @RequirePerm 方法级授权 + @CrudPerm CRUD 槽位授权(配 @CrudPermSlot) + token 会话(Redis) / 身份上下文
+    ├── matrix-boot-starter-security      认证鉴权：SecurityFilterChain + @Anonymous + 业务授权模式开关(permission-mode=code|url，默认 code，只挂一套拦截器) + @RequirePerm/@CrudPerm 权限码授权(配 @CrudPermSlot) + token 会话(Redis) / 身份上下文
     ├── matrix-boot-starter-redis         Redis 基建：RedisOps 薄门面(TTL 强制) + SerialOps 单号
     ├── matrix-boot-starter-cache         Spring Cache 两级实现：Caffeine L1 + Redis L2，Redis 缺席退化纯内存（独立于 redis starter）
     ├── matrix-boot-starter-protection-core 服务保护轻量核：AbuseGuard / RedisLockUtil（供 job / message 复用）
