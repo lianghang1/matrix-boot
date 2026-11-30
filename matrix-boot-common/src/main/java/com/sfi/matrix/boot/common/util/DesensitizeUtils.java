@@ -27,6 +27,15 @@ public final class DesensitizeUtils {
     private DesensitizeUtils() {
     }
 
+    /**
+     * 判断字符串是否已含掩码（即脱敏后的值）。
+     *
+     * <p>写入侧据此拒收前端回填的脱敏值——掩码值入库会永久覆盖明文且不可恢复。</p>
+     */
+    public static boolean isMasked(String value) {
+        return value != null && value.contains(MASK);
+    }
+
     // ------------------------------------------------------------------
     // 裸值脱敏：内置规则（handler 与非 JSON 场景共用）
     // ------------------------------------------------------------------
