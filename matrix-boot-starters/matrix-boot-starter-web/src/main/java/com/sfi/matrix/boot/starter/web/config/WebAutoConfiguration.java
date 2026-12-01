@@ -5,9 +5,11 @@ import com.sfi.matrix.boot.common.util.CollUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.common.util.DateUtils;
 import com.sfi.matrix.boot.common.util.JsonUtils;
+import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
 import com.sfi.matrix.boot.starter.web.async.AsyncExceptionHandler;
 import com.sfi.matrix.boot.starter.web.exception.GlobalExceptionHandler;
 import com.sfi.matrix.boot.starter.web.log.AccessLogAspect;
+import com.sfi.matrix.boot.starter.web.log.AccessLogFilter;
 import com.sfi.matrix.boot.starter.web.trace.TraceIdFilter;
 import com.sfi.matrix.boot.starter.web.trace.TraceTaskDecorator;
 import com.sfi.matrix.boot.starter.web.xss.XssFilter;
@@ -129,6 +131,28 @@ public class WebAutoConfiguration {
     @ConditionalOnProperty(prefix = "matrix-boot.web", name = "access-log-enabled", havingValue = "true", matchIfMissing = true)
     public AccessLogAspect accessLogAspect(ObjectMapper objectMapper) {
         return new AccessLogAspect(objectMapper);
+    }
+
+    /**
+     * 统一访问日志 Filter：一次请求采集一条完整记录，经 {@link AccessLogRecorder} 扩展点落库。
+     *
+     * <p>order 锁在 API_CRYPTO 之后——请求已解密、响应未加密，读写都是明文；
+     * Recorder 由业务仓实现（缺席时退化为文件纲要日志），框架不依赖业务实体。
+     * 关闭后回退到旧的 AccessLogAspect 文件 END 行。</p>
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "matrix-boot.web", name = "access-log-filter-enabled", havingValue = "true", matchIfMissing = true)
+    public FilterRegistrationBean<AccessLogFilter> accessLogFilterRegistration(
+            ObjectMapper objectMapper,
+            org.springframework.beans.factory.ObjectProvider<AccessLogRecorder> recorderProvider,
+            WebProperties properties) {
+        AccessLogFilter filter = new AccessLogFilter(objectMapper, recorderProvider,
+                properties.isAccessLogRecordBody(), properties.getAccessLogExcludeUrls());
+        FilterRegistrationBean<AccessLogFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setOrder(FilterOrder.ACCESS_LOG);
+        registration.addUrlPatterns("/*");
+        registration.setName("accessLogFilter");
+        return registration;
     }
 
     /**

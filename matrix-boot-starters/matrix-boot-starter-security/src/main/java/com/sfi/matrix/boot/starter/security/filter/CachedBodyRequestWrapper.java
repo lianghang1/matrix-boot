@@ -23,15 +23,26 @@ public class CachedBodyRequestWrapper extends HttpServletRequestWrapper {
     private final byte[] cachedBody;
 
     public CachedBodyRequestWrapper(HttpServletRequest request) throws IOException {
+        this(request, readAll(request.getInputStream()));
+    }
+
+    /**
+     * 用指定内容构造（接口传输解密后重建明文 body 用）：请求体为解密后的明文字节，
+     * 下游 Controller 与访问日志 Filter 均读到明文，而非原始密文信封。
+     */
+    public CachedBodyRequestWrapper(HttpServletRequest request, byte[] body) {
         super(request);
+        this.cachedBody = body == null ? new byte[0] : body;
+    }
+
+    private static byte[] readAll(javax.servlet.ServletInputStream in) throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream(1024);
         byte[] buffer = new byte[4096];
         int len;
-        javax.servlet.ServletInputStream in = request.getInputStream();
         while ((len = in.read(buffer)) != -1) {
             bos.write(buffer, 0, len);
         }
-        this.cachedBody = bos.toByteArray();
+        return bos.toByteArray();
     }
 
     public String getBodyString() {

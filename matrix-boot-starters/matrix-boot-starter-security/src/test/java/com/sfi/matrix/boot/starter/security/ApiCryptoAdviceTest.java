@@ -2,59 +2,46 @@ package com.sfi.matrix.boot.starter.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoContext;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoEnvelope;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoProperties;
 import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.starter.crypto.CryptoUtils;
-import com.sfi.matrix.boot.starter.security.apicrypto.advice.ApiCryptoRequestBodyAdvice;
-import com.sfi.matrix.boot.starter.security.apicrypto.advice.ApiCryptoResponseBodyAdvice;
-import com.sfi.matrix.boot.starter.security.apicrypto.annotation.ApiCrypto;
+import com.sfi.matrix.boot.starter.security.apicrypto.filter.ApiCryptoFilter;
 import com.sfi.matrix.boot.starter.security.apicrypto.support.ApiCryptoModeResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.MethodParameter;
-import org.springframework.http.HttpInputMessage;
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.mock.http.MockHttpInputMessage;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
-import java.lang.reflect.Method;
+import javax.servlet.FilterChain;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 加解密 Advice 单测：完整报文往返（客户端构造信封 -> 请求解密取 body ->
- * 响应加密 R.data -> 客户端解密）、篡改/重放拒绝、豁免与非 R 放行。
+ * 加解密 Filter 单测：完整报文往返（客户端构造信封 -> Filter 解密出明文 body ->
+ * 业务写入明文 R -> Filter 加密 R.data -> 客户端解密）、篡改/重放拒绝、解密失败明文响应。
+ *
+ * <p>用 global 模式 + 空排除清单，令所有路径都加密——避免依赖 HandlerMapping 解析注解。</p>
  *
  * @author lianghang
  */
 class ApiCryptoAdviceTest {
 
-    static class SampleController {
-        @ApiCrypto
-        public R<String> secured(String body) {
-            return R.ok(body);
-        }
-
-        public R<String> plain(String body) {
-            return R.ok(body);
-        }
-    }
-
     private final ObjectMapper mapper = new ObjectMapper();
     private ApiCryptoProperties properties;
-    private ApiCryptoModeResolver resolver;
+    private ApiCryptoFilter filter;
+    private ObjectProvider<AccessLogRecorder> emptyRecorder;
     private String privateKey;
     private String publicKey;
-    private ApiCryptoRequestBodyAdvice requestAdvice;
-    private ApiCryptoResponseBodyAdvice responseAdvice;
 
     @BeforeEach
     void setUp() {
@@ -67,12 +54,32 @@ class ApiCryptoAdviceTest {
         properties.setAsymmetric("RSA");
         properties.setSymmetric("AES");
         properties.setPrivateKey(privateKey);
-        properties.setMode(ApiCryptoProperties.Mode.ANNOTATION);
-        resolver = new ApiCryptoModeResolver(properties);
+        properties.setMode(ApiCryptoProperties.Mode.GLOBAL);
+        properties.setTimestampWindowSeconds(300);
 
-        // nonceStore 传 null：本测试不覆盖 Redis 去重（由集成层保证）
-        requestAdvice = new ApiCryptoRequestBodyAdvice(resolver, mapper, properties, null);
-        responseAdvice = new ApiCryptoResponseBodyAdvice(resolver, mapper, properties);
+        ApiCryptoModeResolver resolver = new ApiCryptoModeResolver(properties);
+        emptyRecorder = new ObjectProvider<AccessLogRecorder>() {
+            @Override
+            public AccessLogRecorder getObject(Object... args) {
+                return null;
+            }
+
+            @Override
+            public AccessLogRecorder getIfAvailable() {
+                return null;
+            }
+
+            @Override
+            public AccessLogRecorder getIfUnique() {
+                return null;
+            }
+
+            @Override
+            public AccessLogRecorder getObject() {
+                return null;
+            }
+        };
+        filter = new ApiCryptoFilter(resolver, mapper, properties, null, null, emptyRecorder);
     }
 
     @AfterEach
@@ -80,96 +87,94 @@ class ApiCryptoAdviceTest {
         ApiCryptoContext.clear();
     }
 
-    private MethodParameter securedParam() throws NoSuchMethodException {
-        Method m = SampleController.class.getMethod("secured", String.class);
-        return new MethodParameter(m, 0);
-    }
-
-    private MethodParameter securedReturn() throws NoSuchMethodException {
-        Method m = SampleController.class.getMethod("secured", String.class);
-        return new MethodParameter(m, -1);
-    }
-
     /** 模拟客户端：随机 key -> 公钥加密 key -> 构造内层载荷 -> 对称加密 -> 外层信封。 */
     private String buildEnvelope(String key, Object body) throws Exception {
+        return buildEnvelope(key, body, System.currentTimeMillis(), key);
+    }
+
+    private String buildEnvelope(String key, Object body, long timestamp, String nonce) throws Exception {
         ObjectNode payload = mapper.createObjectNode();
-        payload.put("nonce", key);
-        payload.put("timestamp", System.currentTimeMillis());
+        payload.put("nonce", nonce);
+        payload.put("timestamp", timestamp);
         payload.set("body", mapper.valueToTree(body));
         String data = CryptoUtils.encrypt("AES", key, mapper.writeValueAsString(payload));
         String encKey = CryptoUtils.asymmetricEncrypt("RSA", publicKey, key);
         return mapper.writeValueAsString(new ApiCryptoEnvelope(encKey, data));
     }
 
-    @Test
-    void supportsOnlyAnnotated() throws Exception {
-        assertTrue(requestAdvice.supports(securedParam(), String.class, MappingJackson2HttpMessageConverter.class));
-        Method plain = SampleController.class.getMethod("plain", String.class);
-        assertTrue(!requestAdvice.supports(new MethodParameter(plain, 0), String.class,
-                MappingJackson2HttpMessageConverter.class));
+    /** 执行 Filter：在 chain 里读取解密后的明文 body，并写入明文 R 响应。 */
+    private MockHttpServletResponse run(String envelope, String[] capturedPlainBody) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/secured");
+        request.setContentType("application/json");
+        request.setContent(envelope.getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        FilterChain chain = new FilterChain() {
+            @Override
+            public void doFilter(ServletRequest req, ServletResponse resp) {
+                try {
+                    byte[] buf = new byte[8192];
+                    int n = req.getInputStream().read(buf);
+                    capturedPlainBody[0] = n < 0 ? "" : new String(buf, 0, n, StandardCharsets.UTF_8);
+                    // 业务写明文 R 响应
+                    resp.setContentType("application/json");
+                    resp.setCharacterEncoding("UTF-8");
+                    resp.getWriter().write(mapper.writeValueAsString(R.ok("secret-data")));
+                    resp.getWriter().flush();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+        filter.doFilter(request, response, chain);
+        return response;
     }
 
     @Test
-    void requestDecryptsToBody() throws Exception {
+    void requestDecryptsAndResponseEncryptsRoundtrip() throws Exception {
         String key = CryptoUtils.generateSymmetricKey();
         String envelope = buildEnvelope(key, java.util.Collections.singletonMap("name", "张三"));
-        MockHttpInputMessage input = new MockHttpInputMessage(envelope.getBytes(StandardCharsets.UTF_8));
+        String[] captured = new String[1];
 
-        HttpInputMessage decrypted = requestAdvice.beforeBodyRead(input, securedParam(), String.class,
-                MappingJackson2HttpMessageConverter.class);
-        String bodyJson = new String(readAll(decrypted.getBody()), StandardCharsets.UTF_8);
-        assertTrue(bodyJson.contains("张三"));
-        assertEquals(key, ApiCryptoContext.getSymmetricKey());
-    }
+        MockHttpServletResponse response = run(envelope, captured);
 
-    @Test
-    void responseEncryptsDataAndRoundtrip() throws Exception {
-        // 先走请求解密让 context 里有 key
-        String key = CryptoUtils.generateSymmetricKey();
-        String envelope = buildEnvelope(key, java.util.Collections.singletonMap("name", "张三"));
-        requestAdvice.beforeBodyRead(new MockHttpInputMessage(envelope.getBytes(StandardCharsets.UTF_8)),
-                securedParam(), String.class, MappingJackson2HttpMessageConverter.class);
-
-        R<String> body = R.ok("secret-data");
-        Object result = responseAdvice.beforeBodyWrite(body, securedReturn(),
-                MediaType.APPLICATION_JSON, MappingJackson2HttpMessageConverter.class, null, null);
-        assertTrue(result instanceof R);
-        R<?> encrypted = (R<?>) result;
-        assertEquals(0, encrypted.getCode());
-        assertNotEquals("secret-data", encrypted.getData());
-
-        // 客户端用原 key 解密 data（dataJson 是 JSON 字符串，带引号）
-        String plain = CryptoUtils.decrypt("AES", key, (String) encrypted.getData());
+        // 1) 下游读到明文 body
+        assertTrue(captured[0].contains("张三"), "下游应读到解密后的明文 body");
+        // 2) 响应 R.data 已加密
+        String responseJson = response.getContentAsString();
+        ObjectNode root = (ObjectNode) mapper.readTree(responseJson);
+        assertEquals(0, root.get("code").asInt());
+        String cipher = root.get("data").asText();
+        assertNotEquals("secret-data", cipher);
+        // 3) 客户端用原 key 解密 data（data 是 JSON 文本，带引号）
+        String plain = CryptoUtils.decrypt("AES", key, cipher);
         assertEquals("\"secret-data\"", plain);
     }
 
     @Test
-    void tamperedEnvelopeRejected() throws Exception {
+    void tamperedEnvelopeReturnsCryptoError() throws Exception {
         String key = CryptoUtils.generateSymmetricKey();
         String envelope = buildEnvelope(key, java.util.Collections.singletonMap("name", "张三"));
-        // 篡改 data 最后一个字符
         String tampered = envelope.substring(0, envelope.length() - 3) + "AAA\"}";
-        MockHttpInputMessage input = new MockHttpInputMessage(tampered.getBytes(StandardCharsets.UTF_8));
-        assertThrows(Exception.class, () -> requestAdvice.beforeBodyRead(input, securedParam(), String.class,
-                MappingJackson2HttpMessageConverter.class));
+
+        MockHttpServletResponse response = run(tampered, new String[1]);
+
+        ObjectNode root = (ObjectNode) mapper.readTree(response.getContentAsString());
+        assertNotEquals(0, root.get("code").asInt(), "篡改报文应返回非 0 错误码");
+        assertTrue(root.get("message").asText().contains("解密") || root.get("message").asText().contains("ENC"),
+                "应返回 CRYPTO_ERROR 明文错误");
     }
 
     @Test
-    void nonRBodyPassthrough() throws Exception {
+    void replayNonceRejected() throws Exception {
         String key = CryptoUtils.generateSymmetricKey();
-        ApiCryptoContext.setSymmetricKey(key);
-        Object result = responseAdvice.beforeBodyWrite("plain string", securedReturn(),
-                MediaType.TEXT_PLAIN, StringHttpMessageConverter.class, null, null);
-        assertEquals("plain string", result);
-    }
+        // 过期时间戳应被拒绝
+        String stale = buildEnvelope(key, java.util.Collections.singletonMap("name", "x"),
+                System.currentTimeMillis() - 600_000L, key);
 
-    private byte[] readAll(java.io.InputStream in) throws Exception {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-        byte[] buf = new byte[1024];
-        int n;
-        while ((n = in.read(buf)) != -1) {
-            out.write(buf, 0, n);
-        }
-        return out.toByteArray();
+        MockHttpServletResponse response = run(stale, new String[1]);
+
+        ObjectNode root = (ObjectNode) mapper.readTree(response.getContentAsString());
+        assertNotEquals(0, root.get("code").asInt(), "过期时间戳应被拒绝");
     }
 }

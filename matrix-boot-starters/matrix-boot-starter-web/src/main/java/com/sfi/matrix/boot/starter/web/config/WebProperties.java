@@ -27,6 +27,18 @@ public class WebProperties {
      */
     private boolean accessLogStartLine = true;
 
+    /**
+     * 统一访问日志 Filter 开关（落库一条完整记录，作为主访问日志载体）。
+     * 默认开启；关闭后仅保留 TraceIdFilter START 行与 AccessLogAspect 文件 END 行。
+     */
+    private boolean accessLogFilterEnabled = true;
+
+    /** 是否采集入参/响应 body 快照（脱敏+截断）。关闭后仅记访问事实，性能最优。 */
+    private boolean accessLogRecordBody = true;
+
+    /** 访问日志排除路径（Ant 风格），如 /actuator/**。 */
+    private java.util.List<String> accessLogExcludeUrls = new ArrayList<>();
+
     /** IP 归属地库（ip2region.xdb 约 11MB）启动加载开关，关闭后 getRegion 返回空串。 */
     private boolean ipRegionEnabled = true;
 
@@ -133,6 +145,30 @@ public class WebProperties {
 
     public void setAccessLogStartLine(boolean accessLogStartLine) {
         this.accessLogStartLine = accessLogStartLine;
+    }
+
+    public boolean isAccessLogFilterEnabled() {
+        return accessLogFilterEnabled;
+    }
+
+    public void setAccessLogFilterEnabled(boolean accessLogFilterEnabled) {
+        this.accessLogFilterEnabled = accessLogFilterEnabled;
+    }
+
+    public boolean isAccessLogRecordBody() {
+        return accessLogRecordBody;
+    }
+
+    public void setAccessLogRecordBody(boolean accessLogRecordBody) {
+        this.accessLogRecordBody = accessLogRecordBody;
+    }
+
+    public java.util.List<String> getAccessLogExcludeUrls() {
+        return accessLogExcludeUrls;
+    }
+
+    public void setAccessLogExcludeUrls(java.util.List<String> accessLogExcludeUrls) {
+        this.accessLogExcludeUrls = accessLogExcludeUrls;
     }
 
     public boolean isIpRegionEnabled() {

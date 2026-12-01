@@ -1,6 +1,9 @@
 package com.sfi.matrix.boot.starter.security.token.filter;
 
+import com.sfi.matrix.boot.common.accesslog.AccessIdentity;
+import com.sfi.matrix.boot.common.accesslog.AccessLogAttributes;
 import com.sfi.matrix.boot.starter.security.identity.IdentityContextSupport;
+import com.sfi.matrix.boot.starter.security.identity.LoginUser;
 import com.sfi.matrix.boot.starter.security.token.SessionInfo;
 import com.sfi.matrix.boot.starter.security.token.TokenService;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -36,12 +39,23 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             if (token != null && !token.isEmpty()) {
                 SessionInfo session = tokenService.resolveWithRenew(token);
                 if (session != null) {
-                    IdentityContextSupport.applyUser(session.toLoginUser());
+                    LoginUser user = session.toLoginUser();
+                    IdentityContextSupport.applyUser(user);
+                    // 访问日志 Filter 位于 Security 外层，后置时 LoginContext 已清理——
+                    // 用 request attribute 同步身份快照，供其稳定读取。
+                    request.setAttribute(AccessLogAttributes.IDENTITY, toAccessIdentity(user));
                 }
             }
             chain.doFilter(request, response);
         } finally {
             IdentityContextSupport.clear();
         }
+    }
+
+    private AccessIdentity toAccessIdentity(LoginUser user) {
+        String username = user.getDisplayName() == null ? user.getAccountNo() : user.getDisplayName();
+        String userType = user.getAccountType() == null ? null : user.getAccountType().name();
+        return new AccessIdentity(user.getAccountId(), username, userType,
+                user.getTenantId(), user.getDeviceId());
     }
 }
