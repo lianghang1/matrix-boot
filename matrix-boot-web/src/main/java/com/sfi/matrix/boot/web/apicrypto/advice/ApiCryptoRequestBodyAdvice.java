@@ -77,7 +77,14 @@ public class ApiCryptoRequestBodyAdvice extends RequestBodyAdviceAdapter {
     @Override
     public boolean supports(MethodParameter methodParameter, Type targetType,
                             Class<? extends HttpMessageConverter<?>> converterType) {
-        return resolver.shouldEncrypt(methodParameter, converterType);
+        // RequestBodyAdvice 只在 @RequestBody（POST/PUT/PATCH + JSON）时触发；
+        // resolver 内部先判 JSON converter 再判 global / 注解，GET / form / multipart 不进这里。
+        // 命中即打标，供响应侧据此加密；打标幂等，重复调用无副作用。
+        boolean hit = resolver.shouldEncrypt(methodParameter, converterType);
+        if (hit) {
+            ApiCryptoContext.markActive();
+        }
+        return hit;
     }
 
     @Override

@@ -22,7 +22,8 @@ public final class DesensitizeUtils {
     /** 统一掩码字符 */
     public static final String MASK = "****";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    /** 复用全工程统一 mapper：自带 JavaTimeModule，避免对象含时间字段时序列化失败。 */
+    private static final ObjectMapper MAPPER = JsonUtils.getObjectMapper();
 
     private DesensitizeUtils() {
     }

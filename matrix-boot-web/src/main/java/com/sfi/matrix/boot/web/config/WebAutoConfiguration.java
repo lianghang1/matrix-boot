@@ -6,10 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.core.util.DateUtils;
 import com.sfi.matrix.boot.core.util.JsonUtils;
 import com.sfi.matrix.boot.core.accesslog.AccessLogRecorder;
+import com.sfi.matrix.boot.web.apicrypto.ApiCryptoProperties;
 import com.sfi.matrix.boot.web.async.AsyncExceptionHandler;
 import com.sfi.matrix.boot.web.exception.GlobalExceptionHandler;
 import com.sfi.matrix.boot.web.log.AccessLogAspect;
 import com.sfi.matrix.boot.web.log.AccessLogFilter;
+import com.sfi.matrix.boot.web.response.ApiResponseAdvice;
+import com.sfi.matrix.boot.web.response.ResponseWrapProperties;
 import com.sfi.matrix.boot.web.trace.TraceIdFilter;
 import com.sfi.matrix.boot.web.trace.TraceTaskDecorator;
 import com.sfi.matrix.boot.web.xss.XssFilter;
@@ -47,7 +50,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  */
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableAsync
-@EnableConfigurationProperties({WebProperties.class, BizExecutorProperties.class})
+@EnableConfigurationProperties({WebProperties.class, BizExecutorProperties.class, ResponseWrapProperties.class})
 public class WebAutoConfiguration {
 
     /**
@@ -58,6 +61,19 @@ public class WebAutoConfiguration {
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer matrixJacksonCustomizer() {
         return builder -> builder.postConfigurer(JsonUtils::applySharedRules);
+    }
+
+    /**
+     * 统一响应 Advice：类上的 {@code @ControllerAdvice} 会被业务组件扫描注册；
+     * 本 {@code @Bean} 作为 starter 自包含兜底，与扫描实例互斥，永远单实例。
+     * 包装默认开启，与接口传输加解密开关解耦——后者仅在请求侧打标后由本 Advice 执行加密。
+     */
+    @Bean
+    @ConditionalOnMissingBean(ApiResponseAdvice.class)
+    public ApiResponseAdvice apiResponseAdvice(ObjectMapper objectMapper,
+                                               ResponseWrapProperties wrapProperties,
+                                               ObjectProvider<ApiCryptoProperties> cryptoProperties) {
+        return new ApiResponseAdvice(objectMapper, wrapProperties, cryptoProperties);
     }
 
     /**

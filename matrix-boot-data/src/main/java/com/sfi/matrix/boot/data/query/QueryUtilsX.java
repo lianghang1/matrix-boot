@@ -5,8 +5,6 @@ import cn.zhxu.bs.MapSearcher;
 import cn.zhxu.bs.SearchResult;
 import cn.zhxu.bs.util.MapBuilder;
 import cn.zhxu.bs.util.MapUtils;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.core.exception.BizException;
 import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.core.request.PageParam;
@@ -70,9 +68,6 @@ import java.util.function.Supplier;
 public final class QueryUtilsX {
 
     private static final Logger log = LoggerFactory.getLogger(QueryUtilsX.class);
-
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private static volatile BeanSearcher beanSearcher;
     private static volatile MapSearcher mapSearcher;

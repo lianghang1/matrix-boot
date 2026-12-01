@@ -3,7 +3,6 @@ package com.sfi.matrix.boot.web.apicrypto.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.web.apicrypto.ApiCryptoProperties;
 import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoRequestBodyAdvice;
-import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoResponseBodyAdvice;
 import com.sfi.matrix.boot.web.apicrypto.filter.ApiCryptoCleanupFilter;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoModeResolver;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoNonceStore;
@@ -20,10 +19,11 @@ import org.springframework.core.Ordered;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
- * 接口传输加解密的 MVC 层装配：判定器、请求/响应 Advice、清理 Filter、nonce 去重。
+ * 接口传输加解密的 MVC 层装配：判定器、请求侧 Advice、清理 Filter、nonce 去重。
  *
- * <p>仅在 {@code matrix-boot.api-crypto.enabled=true} 时生效。判定与加解密挂在
- * {@code RequestBodyAdvice/ResponseBodyAdvice}（Spring MVC 已解析好方法注解，零偏差），
+ * <p>仅在 {@code matrix-boot.api-crypto.enabled=true} 时生效。请求体解密挂在
+ * {@code RequestBodyAdvice}（Spring MVC 已解析好方法注解，零偏差），判定命中时打标；
+ * 响应体加密由 {@code ApiResponseAdvice} 依据标记执行，随响应包装一并装配。
  * CleanupFilter 只做 ThreadLocal 兜底清理。算法能力来自 CryptoUtils 静态工具。</p>
  *
  * <p>结构对齐主流开源项目与本框架 ce446d0 之前的历史实现——不在 Filter 阶段反射
@@ -61,14 +61,7 @@ public class ApiCryptoAutoConfiguration {
         return new ApiCryptoRequestBodyAdvice(resolver, objectMapper, properties, nonceStore);
     }
 
-    @Bean
-    @ConditionalOnMissingBean
-    public ApiCryptoResponseBodyAdvice apiCryptoResponseBodyAdvice(
-            ApiCryptoModeResolver resolver, ObjectMapper objectMapper, ApiCryptoProperties properties) {
-        return new ApiCryptoResponseBodyAdvice(resolver, objectMapper, properties);
-    }
-
-    /** 兜底清理 ThreadLocal key：最高优先级进入、最后退出，保证任何路径都清理。 */
+    /** 兜底清理 ThreadLocal key 与加密标记：最高优先级进入、最后退出，保证任何路径都清理。 */
     @Bean
     public FilterRegistrationBean<ApiCryptoCleanupFilter> apiCryptoCleanupFilter() {
         FilterRegistrationBean<ApiCryptoCleanupFilter> registration =

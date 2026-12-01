@@ -6,6 +6,9 @@ import com.sfi.matrix.boot.core.crypto.CryptoUtils;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.web.apicrypto.annotation.ApiCrypto;
 import com.sfi.matrix.boot.web.apicrypto.config.ApiCryptoAutoConfiguration;
+import com.sfi.matrix.boot.web.response.ApiResponseAdvice;
+import com.sfi.matrix.boot.web.response.ResponseWrapProperties;
+import org.springframework.context.annotation.Bean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,9 +58,13 @@ class ApiCryptoEndToEndTest {
     private static final String PUBLIC_KEY = KEY_PAIR[1];
 
     @SpringBootConfiguration
-    @org.springframework.context.annotation.Import({EchoController.class})
+    @org.springframework.context.annotation.Import({EchoController.class, ApiResponseAdvice.class})
     @ImportAutoConfiguration(ApiCryptoAutoConfiguration.class)
     static class TestBoot {
+        @Bean
+        ResponseWrapProperties responseWrapProperties() {
+            return new ResponseWrapProperties();
+        }
     }
 
     static class Dto {

@@ -5,18 +5,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sfi.matrix.boot.core.accesslog.AccessLogAttributes;
 import com.sfi.matrix.boot.core.crypto.CryptoUtils;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoRequestBodyAdvice;
-import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoResponseBodyAdvice;
 import com.sfi.matrix.boot.web.apicrypto.annotation.ApiCrypto;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoModeResolver;
+import com.sfi.matrix.boot.web.response.ApiResponseAdvice;
+import com.sfi.matrix.boot.web.response.ResponseWrapProperties;
+import org.springframework.beans.factory.ObjectProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.mock.http.MockHttpInputMessage;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -63,7 +66,7 @@ class ApiCryptoAdviceTest {
     private String privateKey;
     private String publicKey;
     private ApiCryptoRequestBodyAdvice requestAdvice;
-    private ApiCryptoResponseBodyAdvice responseAdvice;
+    private ApiResponseAdvice responseAdvice;
 
     @BeforeEach
     void setUp() {
@@ -81,7 +84,27 @@ class ApiCryptoAdviceTest {
 
         // nonceStore 传 null：本测试不覆盖 Redis 去重（由集成层保证）
         requestAdvice = new ApiCryptoRequestBodyAdvice(resolver, mapper, properties, null);
-        responseAdvice = new ApiCryptoResponseBodyAdvice(resolver, mapper, properties);
+        ObjectProvider<ApiCryptoProperties> cryptoProvider = new ObjectProvider<ApiCryptoProperties>() {
+            @Override
+            public ApiCryptoProperties getObject() {
+                return properties;
+            }
+            @Override
+            public ApiCryptoProperties getObject(Object... args) {
+                return properties;
+            }
+            @Override
+            public ApiCryptoProperties getIfAvailable() {
+                return properties;
+            }
+            @Override
+            public ApiCryptoProperties getIfUnique() {
+                return properties;
+            }
+        };
+        ResponseWrapProperties wrapProperties = new ResponseWrapProperties();
+        wrapProperties.setEnabled(true);
+        responseAdvice = new ApiResponseAdvice(mapper, wrapProperties, cryptoProvider);
 
         // Advice 写明文快照依赖 RequestContextHolder，测试内挂一个 mock request
         RequestContextHolder.setRequestAttributes(
@@ -152,6 +175,8 @@ class ApiCryptoAdviceTest {
     void responseEncryptsDataAndRoundtrip() throws Exception {
         String key = CryptoUtils.generateSymmetricKey();
         String envelope = buildEnvelope(key, java.util.Collections.singletonMap("name", "张三"));
+        // 请求侧 supports 命中即打标，响应侧据此加密
+        requestAdvice.supports(securedParam(), String.class, MappingJackson2HttpMessageConverter.class);
         requestAdvice.beforeBodyRead(new MockHttpInputMessage(envelope.getBytes(StandardCharsets.UTF_8)),
                 securedParam(), String.class, MappingJackson2HttpMessageConverter.class);
 
@@ -196,14 +221,37 @@ class ApiCryptoAdviceTest {
                 MappingJackson2HttpMessageConverter.class));
     }
 
-    /** 非 R 响应原样放行。 */
+    /** 未打标的非 R 响应：包装为 R 但不加密。 */
     @Test
-    void nonRBodyPassthrough() throws Exception {
-        String key = CryptoUtils.generateSymmetricKey();
-        ApiCryptoContext.setSymmetricKey(key);
+    void nonRBodyWrappedButNotEncrypted() throws Exception {
+        ApiCryptoContext.clear();
         Object result = responseAdvice.beforeBodyWrite("plain string", securedReturn(),
-                MediaType.TEXT_PLAIN, StringHttpMessageConverter.class, null, null);
-        assertEquals("plain string", result);
+                MediaType.APPLICATION_JSON, MappingJackson2HttpMessageConverter.class, null, null);
+        assertInstanceOf(R.class, result);
+        assertEquals("plain string", ((R<?>) result).getData());
+    }
+
+    /** 需要加密但 key 丢失：报错，不返回明文。 */
+    @Test
+    void keyMissingThrows() throws Exception {
+        ApiCryptoContext.clear();
+        ApiCryptoContext.markActive();
+        R<String> body = R.ok("secret-data");
+        assertThrows(BizException.class, () -> responseAdvice.beforeBodyWrite(body, securedReturn(),
+                MediaType.APPLICATION_JSON, MappingJackson2HttpMessageConverter.class, null, null));
+        assertEquals("secret-data", body.getData());
+    }
+
+    /** 打了标记但 data 为 null（失败响应）：不加密、不报错。 */
+    @Test
+    void nullDataSkipsEncryption() throws Exception {
+        ApiCryptoContext.clear();
+        ApiCryptoContext.markActive();
+        R<String> body = R.fail(GlobalErrorCode.CRYPTO_ERROR);
+        Object result = responseAdvice.beforeBodyWrite(body, securedReturn(),
+                MediaType.APPLICATION_JSON, MappingJackson2HttpMessageConverter.class, null, null);
+        assertInstanceOf(R.class, result);
+        assertEquals(null, ((R<?>) result).getData());
     }
 
     private MockHttpServletRequest currentRequest() {

@@ -23,7 +23,8 @@ public final class ServletUtils {
 
     private static final Logger log = LoggerFactory.getLogger(ServletUtils.class);
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    /** 复用全工程统一 mapper：与 HTTP 报文同语义，避免 Long ID 精度与时间格式不一致。 */
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtils.getObjectMapper();
 
     private static final String AJAX_HEADER = "X-Requested-With";
     private static final String AJAX_HEADER_VALUE = "XMLHttpRequest";
