@@ -28,7 +28,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -232,7 +231,7 @@ public class AccessLogFilter extends OncePerRequestFilter {
         if (content == null || content.length == 0) {
             return new AccessLogSanitizer.Result(null, false);
         }
-        String body = new String(content, charsetOf(request.getCharacterEncoding()));
+        String body = decodeJson(content);
         AccessLogSanitizer.Result sanitized = AccessLogSanitizer.sanitizeJson(body, REQUEST_BODY_LIMIT);
         boolean truncatedByCache = wrapper != null && content.length >= REQUEST_BODY_LIMIT
                 && request.getContentLengthLong() > REQUEST_BODY_LIMIT;
@@ -250,7 +249,7 @@ public class AccessLogFilter extends OncePerRequestFilter {
         } else if (wrapper != null) {
             byte[] content = wrapper.getContentAsByteArray();
             if (content.length > 0) {
-                body = new String(content, charsetOf(wrapper.getCharacterEncoding()));
+                body = decodeJson(content);
             }
         }
         if (body == null || body.isEmpty()) {
@@ -300,15 +299,13 @@ public class AccessLogFilter extends OncePerRequestFilter {
         return AccessLogSanitizer.truncate(writer.toString(), STACK_TRACE_LIMIT).getValue();
     }
 
-    private Charset charsetOf(String encoding) {
-        if (encoding == null || encoding.isEmpty()) {
-            return StandardCharsets.UTF_8;
-        }
-        try {
-            return Charset.forName(encoding);
-        } catch (Exception e) {
-            return StandardCharsets.UTF_8;
-        }
+    /**
+     * JSON 报文统一按 UTF-8 解码：RFC 8259 规定 JSON 文本默认且推荐 UTF-8，
+     * Jackson 也固定以 UTF-8 输出。绝不读 Servlet 的 characterEncoding——
+     * 其默认 ISO-8859-1 会把 UTF-8 中文字节二次编码成乱码。
+     */
+    private String decodeJson(byte[] content) {
+        return new String(content, StandardCharsets.UTF_8);
     }
 
     private String truncate(String value, int max) {

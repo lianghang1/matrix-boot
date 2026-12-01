@@ -2,8 +2,9 @@ package com.sfi.matrix.boot.web.apicrypto.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.web.apicrypto.ApiCryptoProperties;
-import com.sfi.matrix.boot.core.constant.FilterOrder;
-import com.sfi.matrix.boot.web.apicrypto.filter.ApiCryptoFilter;
+import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoRequestBodyAdvice;
+import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoResponseBodyAdvice;
+import com.sfi.matrix.boot.web.apicrypto.filter.ApiCryptoCleanupFilter;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoModeResolver;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoNonceStore;
 import org.springframework.beans.factory.ObjectProvider;
@@ -15,17 +16,18 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.Ordered;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
- * 接口传输加解密的 Filter 层装配：判定器、加解密 Filter、nonce 去重。
+ * 接口传输加解密的 MVC 层装配：判定器、请求/响应 Advice、清理 Filter、nonce 去重。
  *
- * <p>仅在 {@code matrix-boot.api-crypto.enabled=true} 时生效。算法能力来自 starter-crypto
- * 的 {@code CryptoUtils}（静态工具），本模块只在 HTTP Filter 边界挂载加解密链路。</p>
+ * <p>仅在 {@code matrix-boot.api-crypto.enabled=true} 时生效。判定与加解密挂在
+ * {@code RequestBodyAdvice/ResponseBodyAdvice}（Spring MVC 已解析好方法注解，零偏差），
+ * CleanupFilter 只做 ThreadLocal 兜底清理。算法能力来自 CryptoUtils 静态工具。</p>
  *
- * <p>加解密放在 Filter（而非 Advice）是为了让统一访问日志 AccessLogFilter 能读到明文：
- * order 锁为 {@link FilterOrder#API_CRYPTO}，排在 ACCESS_LOG 之前。</p>
+ * <p>结构对齐主流开源项目与本框架 ce446d0 之前的历史实现——不在 Filter 阶段反射
+ * 解析 HandlerMethod（该做法在 Spring 5.3+ PathPatternParser 下会抛异常导致注解模式失效）。</p>
  *
  * @author lianghang
  */
@@ -52,17 +54,28 @@ public class ApiCryptoAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public FilterRegistrationBean<ApiCryptoFilter> apiCryptoFilterRegistration(
+    public ApiCryptoRequestBodyAdvice apiCryptoRequestBodyAdvice(
             ApiCryptoModeResolver resolver, ObjectMapper objectMapper,
             ApiCryptoProperties properties,
-            ObjectProvider<ApiCryptoNonceStore> nonceStore,
-            ObjectProvider<RequestMappingHandlerMapping> handlerMapping) {
-        ApiCryptoFilter filter = new ApiCryptoFilter(resolver, objectMapper, properties,
-                nonceStore.getIfAvailable(), handlerMapping.getIfAvailable());
-        FilterRegistrationBean<ApiCryptoFilter> registration = new FilterRegistrationBean<>(filter);
-        registration.setOrder(FilterOrder.API_CRYPTO);
+            ObjectProvider<ApiCryptoNonceStore> nonceStore) {
+        return new ApiCryptoRequestBodyAdvice(resolver, objectMapper, properties, nonceStore);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public ApiCryptoResponseBodyAdvice apiCryptoResponseBodyAdvice(
+            ApiCryptoModeResolver resolver, ObjectMapper objectMapper, ApiCryptoProperties properties) {
+        return new ApiCryptoResponseBodyAdvice(resolver, objectMapper, properties);
+    }
+
+    /** 兜底清理 ThreadLocal key：最高优先级进入、最后退出，保证任何路径都清理。 */
+    @Bean
+    public FilterRegistrationBean<ApiCryptoCleanupFilter> apiCryptoCleanupFilter() {
+        FilterRegistrationBean<ApiCryptoCleanupFilter> registration =
+                new FilterRegistrationBean<>(new ApiCryptoCleanupFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
         registration.addUrlPatterns("/*");
-        registration.setName("apiCryptoFilter");
+        registration.setName("apiCryptoCleanupFilter");
         return registration;
     }
 }

@@ -123,7 +123,14 @@ public class WebAutoConfiguration {
         return registration;
     }
 
+    /**
+     * 全局异常处理：类上的 {@code @RestControllerAdvice} 会被业务组件扫描注册；
+     * 本 {@code @Bean} 作为 starter 自包含的兜底——仅当业务方扫描范围未覆盖
+     * {@code com.sfi.matrix.boot.web.exception} 时才生效。两者互斥，永远单实例，
+     * 不再需要 allow-bean-definition-overriding。
+     */
     @Bean
+    @ConditionalOnMissingBean(GlobalExceptionHandler.class)
     public GlobalExceptionHandler globalExceptionHandler() {
         return new GlobalExceptionHandler();
     }
