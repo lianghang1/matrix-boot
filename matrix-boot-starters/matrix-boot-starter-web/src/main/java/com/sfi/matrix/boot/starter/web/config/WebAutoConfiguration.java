@@ -14,6 +14,7 @@ import com.sfi.matrix.boot.starter.web.trace.TraceIdFilter;
 import com.sfi.matrix.boot.starter.web.trace.TraceTaskDecorator;
 import com.sfi.matrix.boot.starter.web.xss.XssFilter;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -136,15 +137,15 @@ public class WebAutoConfiguration {
     /**
      * 统一访问日志 Filter：一次请求采集一条完整记录，经 {@link AccessLogRecorder} 扩展点落库。
      *
-     * <p>order 锁在 API_CRYPTO 之后——请求已解密、响应未加密，读写都是明文；
-     * Recorder 由业务仓实现（缺席时退化为文件纲要日志），框架不依赖业务实体。
-     * 关闭后回退到旧的 AccessLogAspect 文件 END 行。</p>
+     * <p>order 锁在 API_CRYPTO 之前（最外层）——任何到达 Servlet 的请求（含解密失败）都被采集；
+     * 明文由加解密侧写入 request attribute 交付。Recorder 由业务仓实现（缺席时退化为文件纲要日志），
+     * 框架不依赖业务实体。关闭后回退到旧的 AccessLogAspect 文件 END 行。</p>
      */
     @Bean
     @ConditionalOnProperty(prefix = "matrix-boot.web", name = "access-log-filter-enabled", havingValue = "true", matchIfMissing = true)
     public FilterRegistrationBean<AccessLogFilter> accessLogFilterRegistration(
             ObjectMapper objectMapper,
-            org.springframework.beans.factory.ObjectProvider<AccessLogRecorder> recorderProvider,
+            ObjectProvider<AccessLogRecorder> recorderProvider,
             WebProperties properties) {
         AccessLogFilter filter = new AccessLogFilter(objectMapper, recorderProvider,
                 properties.isAccessLogRecordBody(), properties.getAccessLogExcludeUrls());

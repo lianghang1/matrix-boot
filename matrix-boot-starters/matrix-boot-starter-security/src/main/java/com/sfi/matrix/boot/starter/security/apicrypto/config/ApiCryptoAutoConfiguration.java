@@ -1,7 +1,6 @@
 package com.sfi.matrix.boot.starter.security.apicrypto.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoProperties;
 import com.sfi.matrix.boot.common.constant.FilterOrder;
 import com.sfi.matrix.boot.starter.security.apicrypto.filter.ApiCryptoFilter;
@@ -57,10 +56,9 @@ public class ApiCryptoAutoConfiguration {
             ApiCryptoModeResolver resolver, ObjectMapper objectMapper,
             ApiCryptoProperties properties,
             ObjectProvider<ApiCryptoNonceStore> nonceStore,
-            ObjectProvider<RequestMappingHandlerMapping> handlerMapping,
-            ObjectProvider<AccessLogRecorder> recorderProvider) {
+            ObjectProvider<RequestMappingHandlerMapping> handlerMapping) {
         ApiCryptoFilter filter = new ApiCryptoFilter(resolver, objectMapper, properties,
-                nonceStore.getIfAvailable(), handlerMapping.getIfAvailable(), recorderProvider);
+                nonceStore.getIfAvailable(), handlerMapping.getIfAvailable());
         FilterRegistrationBean<ApiCryptoFilter> registration = new FilterRegistrationBean<>(filter);
         registration.setOrder(FilterOrder.API_CRYPTO);
         registration.addUrlPatterns("/*");

@@ -7,7 +7,6 @@ import com.sfi.matrix.boot.common.accesslog.AccessLogAttributes;
 import com.sfi.matrix.boot.common.accesslog.AccessLogRecord;
 import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
 import com.sfi.matrix.boot.common.accesslog.AccessLogSanitizer;
-import com.sfi.matrix.boot.common.constant.FilterOrder;
 import com.sfi.matrix.boot.common.constant.TraceConstants;
 import com.sfi.matrix.boot.common.util.IpUtils;
 import com.sfi.matrix.boot.starter.ip.IpRegionUtil;
@@ -42,14 +41,13 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>设计要点：
  * <ol>
- *   <li><b>位置</b>：order 排在 API_CRYPTO 之后、业务之前——请求已解密、响应未加密，
- *       读到的是明文（与旧 AOP 切面口径一致）；</li>
- *   <li><b>全覆盖</b>：Filter 位于 Security 外层，403/401/解密失败等中断请求也会在 finally
- *       留痕，弥补旧 AOP 只覆盖进入 controller 方法的缺口；</li>
- *   <li><b>可重复读</b>：用 Spring {@link ContentCachingRequestWrapper} 缓存 body，
- *       finally 取缓存快照——不吞流、不影响 Controller 读取；</li>
- *   <li><b>明文安全</b>：入参/响应/异常一律过 {@link AccessLogSanitizer} 脱敏 + 截断，
- *       原文不进日志；二进制/流式/静态资源跳过；</li>
+ *   <li><b>位置</b>：最外层包住加解密 Filter——任何到达 Servlet 的请求都会被采集，含解密失败；
+ *       明文由加解密侧写入 request attribute（{@link AccessLogAttributes#PLAIN_REQUEST_BODY} /
+ *       {@link AccessLogAttributes#PLAIN_RESPONSE_BODY}）交付，读不到时回退到自身 wrapper 缓存（未加密请求）；</li>
+ *   <li><b>可重复读</b>：用 Spring {@link ContentCachingRequestWrapper}/{@link ContentCachingResponseWrapper}
+ *       缓存 body，finally 统一采集——不吞流、不影响 Controller 读取；</li>
+ *   <li><b>明文安全</b>：入参/响应/异常一律过 {@link AccessLogSanitizer} 脱敏 + 截断，原文不进日志；
+ *       二进制/流式/静态资源跳过；</li>
  *   <li><b>落库解耦</b>：只调 {@link AccessLogRecorder} 扩展点，不依赖任何业务实体；
  *       缺失实现时退化为一行纲要级文件日志；落库异常一律吞掉；</li>
  *   <li><b>身份桥接</b>：从 request attribute 读认证侧写入的 {@link AccessIdentity}——
@@ -109,54 +107,32 @@ public class AccessLogFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        if (!recordBodyEnabled || isStreamingOrBinary(request)) {
-            // 不记 body 的形态：仍记访问事实，只是不入参/响应快照
-            doRecordWithoutBody(request, response, filterChain);
-            return;
-        }
-
+        LocalDateTime beginTime = LocalDateTime.now();
         long startNanos = System.nanoTime();
-        ContentCachingRequestWrapper requestWrapper =
-                new ContentCachingRequestWrapper(request, REQUEST_BODY_LIMIT);
-        ContentCachingResponseWrapper responseWrapper =
-                new ContentCachingResponseWrapper(response);
+        boolean captureBody = recordBodyEnabled && !isStreamingOrBinary(request);
+
+        ContentCachingRequestWrapper requestWrapper = captureBody
+                ? new ContentCachingRequestWrapper(request, REQUEST_BODY_LIMIT) : null;
+        ContentCachingResponseWrapper responseWrapper = captureBody
+                ? new ContentCachingResponseWrapper(response) : null;
 
         Throwable thrown = null;
         try {
-            filterChain.doFilter(requestWrapper, responseWrapper);
+            filterChain.doFilter(requestWrapper != null ? requestWrapper : request,
+                    responseWrapper != null ? responseWrapper : response);
         } catch (Throwable t) {
             thrown = t;
             throw t;
         } finally {
             try {
-                AccessLogRecord record = buildRecord(request, requestWrapper, responseWrapper,
-                        startNanos, thrown);
-                publish(record);
+                publish(buildRecord(request, requestWrapper, responseWrapper, beginTime, startNanos, thrown));
             } catch (Exception e) {
                 log.debug("[access] 访问日志采集失败，不影响请求", e);
             } finally {
                 // 必须回写，否则 ContentCachingResponseWrapper 吞掉响应体
-                responseWrapper.copyBodyToResponse();
-            }
-        }
-    }
-
-    /** 不缓存 body 的分支（二进制/流式或关闭 body 记录）：仅包装响应以取状态码。 */
-    private void doRecordWithoutBody(HttpServletRequest request, HttpServletResponse response,
-                                     FilterChain filterChain) throws ServletException, IOException {
-        long startNanos = System.nanoTime();
-        Throwable thrown = null;
-        try {
-            filterChain.doFilter(request, response);
-        } catch (Throwable t) {
-            thrown = t;
-            throw t;
-        } finally {
-            try {
-                AccessLogRecord record = buildRecord(request, null, null, startNanos, thrown);
-                publish(record);
-            } catch (Exception e) {
-                log.debug("[access] 访问日志采集失败，不影响请求", e);
+                if (responseWrapper != null) {
+                    responseWrapper.copyBodyToResponse();
+                }
             }
         }
     }
@@ -180,7 +156,7 @@ public class AccessLogFilter extends OncePerRequestFilter {
     private AccessLogRecord buildRecord(HttpServletRequest request,
                                         ContentCachingRequestWrapper requestWrapper,
                                         ContentCachingResponseWrapper responseWrapper,
-                                        long startNanos, Throwable thrown) {
+                                        LocalDateTime beginTime, long startNanos, Throwable thrown) {
         AccessLogRecord record = new AccessLogRecord();
 
         // 链路：MDC 中的 traceId（TraceIdFilter 已写入；被清理前取）
@@ -212,74 +188,74 @@ public class AccessLogFilter extends OncePerRequestFilter {
         record.setBrowser(truncate(UserAgentParser.browser(ua), 64));
         record.setOs(truncate(UserAgentParser.os(ua), 64));
 
-        // 入参快照（已缓存的明文 body）
-        if (requestWrapper != null) {
-            AccessLogSanitizer.Result body = resolveRequestBody(request, requestWrapper);
-            record.setRequestBody(body.getValue());
-            record.setRequestBodyTruncated(body.isTruncated());
-        }
+        // 入参快照：优先加解密侧写入的明文，否则读自身 wrapper 缓存
+        AccessLogSanitizer.Result body = resolveRequestBody(request, requestWrapper);
+        record.setRequestBody(body.getValue());
+        record.setRequestBodyTruncated(body.isTruncated());
 
-        // 响应快照 + 结果码
-        if (responseWrapper != null) {
-            AccessLogSanitizer.Result resp = resolveResponseBody(responseWrapper);
-            record.setResponseBody(resp.getValue());
-            record.setResponseBodyTruncated(resp.isTruncated());
-            applyResultCode(record, resp.getValue());
-        } else {
-            Object bodyAttr = request.getAttribute(AccessLogAttributes.RESPONSE_BODY);
-            if (bodyAttr instanceof String) {
-                AccessLogSanitizer.Result resp = AccessLogSanitizer.sanitizeJson((String) bodyAttr, RESPONSE_BODY_LIMIT);
-                record.setResponseBody(resp.getValue());
-                record.setResponseBodyTruncated(resp.isTruncated());
-                applyResultCode(record, resp.getValue());
-            }
-        }
+        // 响应快照 + 结果码：优先加解密侧写入的明文，否则读自身 wrapper 缓存
+        AccessLogSanitizer.Result resp = resolveResponseBody(request, responseWrapper);
+        record.setResponseBody(resp.getValue());
+        record.setResponseBodyTruncated(resp.isTruncated());
+        applyResultCode(record, resp.getValue());
 
         // 异常与成败
         Throwable error = thrown != null ? thrown : extractSystemError(request);
-        record.setSuccess(isSuccess(responseWrapper != null ? responseWrapper.getStatus() : 200,
-                record.getResultCode(), error));
+        int status = responseWrapper != null ? responseWrapper.getStatus() : 200;
+        record.setHttpStatus(status);
+        record.setSuccess(isSuccess(status, record.getResultCode(), error));
         if (error != null) {
             record.setErrorMsg(AccessLogSanitizer.sanitizeText(
                     error.getClass().getSimpleName() + ": " + error.getMessage(), ERROR_MSG_LIMIT).getValue());
             record.setErrorStack(stackTrace(error));
         }
 
-        // 时间与耗时
-        int status = responseWrapper != null ? responseWrapper.getStatus() : 200;
-        record.setHttpStatus(status);
-        LocalDateTime now = LocalDateTime.now();
-        record.setEndTime(now);
-        record.setBeginTime(now.minusNanos(TimeUnit.MILLISECONDS.toNanos(
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos))));
+        // 时间与耗时：入口直记 beginTime，不反推
+        LocalDateTime endTime = LocalDateTime.now();
+        record.setBeginTime(beginTime);
+        record.setEndTime(endTime);
         record.setDurationMs(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos));
 
         return record;
     }
 
-    /** 从缓存包装器取入参：解码后按 JSON 脱敏。 */
+    /** 入参快照：明文 attribute（byte[]）优先，否则读缓存包装器，最后按 JSON 脱敏。 */
     private AccessLogSanitizer.Result resolveRequestBody(HttpServletRequest request,
                                                           ContentCachingRequestWrapper wrapper) {
-        byte[] content = wrapper.getContentAsByteArray();
-        if (content.length == 0) {
+        byte[] content = null;
+        Object plain = request.getAttribute(AccessLogAttributes.PLAIN_REQUEST_BODY);
+        if (plain instanceof byte[]) {
+            content = (byte[]) plain;
+        } else if (wrapper != null) {
+            content = wrapper.getContentAsByteArray();
+        }
+        if (content == null || content.length == 0) {
             return new AccessLogSanitizer.Result(null, false);
         }
-        Charset charset = charsetOf(request.getCharacterEncoding());
-        String body = new String(content, charset);
+        String body = new String(content, charsetOf(request.getCharacterEncoding()));
         AccessLogSanitizer.Result sanitized = AccessLogSanitizer.sanitizeJson(body, REQUEST_BODY_LIMIT);
-        boolean truncatedByCache = content.length >= REQUEST_BODY_LIMIT
+        boolean truncatedByCache = wrapper != null && content.length >= REQUEST_BODY_LIMIT
                 && request.getContentLengthLong() > REQUEST_BODY_LIMIT;
         return new AccessLogSanitizer.Result(sanitized.getValue(),
                 sanitized.isTruncated() || truncatedByCache);
     }
 
-    /** 从缓存包装器取响应：解析 R 的 code/message 后整体脱敏。 */
-    private AccessLogSanitizer.Result resolveResponseBody(ContentCachingResponseWrapper wrapper) {
-        byte[] content = wrapper.getContentAsByteArray();
-        if (content.length == 0) {
+    /** 响应快照：明文 attribute（String）优先，否则读缓存包装器，再脱敏。 */
+    private AccessLogSanitizer.Result resolveResponseBody(HttpServletRequest request,
+                                                           ContentCachingResponseWrapper wrapper) {
+        String body = null;
+        Object plain = request.getAttribute(AccessLogAttributes.PLAIN_RESPONSE_BODY);
+        if (plain instanceof String) {
+            body = (String) plain;
+        } else if (wrapper != null) {
+            byte[] content = wrapper.getContentAsByteArray();
+            if (content.length > 0) {
+                body = new String(content, charsetOf(wrapper.getCharacterEncoding()));
+            }
+        }
+        if (body == null || body.isEmpty()) {
             return new AccessLogSanitizer.Result(null, false);
         }
-        String body = new String(content, charsetOf(wrapper.getCharacterEncoding()));
         return AccessLogSanitizer.sanitizeJson(body, RESPONSE_BODY_LIMIT);
     }
 
@@ -370,10 +346,5 @@ public class AccessLogFilter extends OncePerRequestFilter {
 
     private String nullToEmpty(String value) {
         return value == null ? "" : value;
-    }
-
-    /** 供自动装配读取默认 order。 */
-    public static int order() {
-        return FilterOrder.ACCESS_LOG;
     }
 }

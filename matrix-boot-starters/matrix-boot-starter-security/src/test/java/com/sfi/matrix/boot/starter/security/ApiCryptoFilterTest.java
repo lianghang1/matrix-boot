@@ -2,7 +2,7 @@ package com.sfi.matrix.boot.starter.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
+import com.sfi.matrix.boot.common.accesslog.AccessLogAttributes;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoContext;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoEnvelope;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoProperties;
@@ -13,7 +13,6 @@ import com.sfi.matrix.boot.starter.security.apicrypto.support.ApiCryptoModeResol
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -34,12 +33,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author lianghang
  */
-class ApiCryptoAdviceTest {
+class ApiCryptoFilterTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private ApiCryptoProperties properties;
     private ApiCryptoFilter filter;
-    private ObjectProvider<AccessLogRecorder> emptyRecorder;
     private String privateKey;
     private String publicKey;
 
@@ -58,28 +56,7 @@ class ApiCryptoAdviceTest {
         properties.setTimestampWindowSeconds(300);
 
         ApiCryptoModeResolver resolver = new ApiCryptoModeResolver(properties);
-        emptyRecorder = new ObjectProvider<AccessLogRecorder>() {
-            @Override
-            public AccessLogRecorder getObject(Object... args) {
-                return null;
-            }
-
-            @Override
-            public AccessLogRecorder getIfAvailable() {
-                return null;
-            }
-
-            @Override
-            public AccessLogRecorder getIfUnique() {
-                return null;
-            }
-
-            @Override
-            public AccessLogRecorder getObject() {
-                return null;
-            }
-        };
-        filter = new ApiCryptoFilter(resolver, mapper, properties, null, null, emptyRecorder);
+        filter = new ApiCryptoFilter(resolver, mapper, properties, null, null);
     }
 
     @AfterEach
@@ -116,7 +93,6 @@ class ApiCryptoAdviceTest {
                     byte[] buf = new byte[8192];
                     int n = req.getInputStream().read(buf);
                     capturedPlainBody[0] = n < 0 ? "" : new String(buf, 0, n, StandardCharsets.UTF_8);
-                    // 业务写明文 R 响应
                     resp.setContentType("application/json");
                     resp.setCharacterEncoding("UTF-8");
                     resp.getWriter().write(mapper.writeValueAsString(R.ok("secret-data")));
@@ -149,6 +125,36 @@ class ApiCryptoAdviceTest {
         // 3) 客户端用原 key 解密 data（data 是 JSON 文本，带引号）
         String plain = CryptoUtils.decrypt("AES", key, cipher);
         assertEquals("\"secret-data\"", plain);
+    }
+
+    @Test
+    void plainSnapshotAttributesWrittenForAccessLog() throws Exception {
+        String key = CryptoUtils.generateSymmetricKey();
+        String envelope = buildEnvelope(key, java.util.Collections.singletonMap("name", "李四"));
+
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/secured");
+        request.setContentType("application/json");
+        request.setContent(envelope.getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = (req, resp) -> {
+            try {
+                req.getInputStream().read(new byte[8192]); // 触发下游读取
+                resp.setContentType("application/json");
+                resp.getWriter().write(mapper.writeValueAsString(R.ok("payload")));
+                resp.getWriter().flush();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        };
+        filter.doFilter(request, response, chain);
+
+        // 明文快照写入 attribute，供外层访问日志读取（读到的应是解密后的明文，非密文信封）
+        Object plainReq = request.getAttribute(AccessLogAttributes.PLAIN_REQUEST_BODY);
+        assertTrue(plainReq instanceof byte[], "应写入明文请求体快照");
+        assertTrue(new String((byte[]) plainReq, StandardCharsets.UTF_8).contains("李四"));
+        Object plainResp = request.getAttribute(AccessLogAttributes.PLAIN_RESPONSE_BODY);
+        assertTrue(plainResp instanceof String, "应写入明文响应快照");
+        assertTrue(((String) plainResp).contains("payload"));
     }
 
     @Test

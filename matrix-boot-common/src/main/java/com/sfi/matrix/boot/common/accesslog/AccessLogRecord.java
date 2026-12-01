@@ -39,8 +39,6 @@ public class AccessLogRecord {
     private String errorMsg;
     private String errorStack;
     private String responseBody;
-    private String module;
-    private String operation;
     private LocalDateTime beginTime;
     private LocalDateTime endTime;
     private Long durationMs;
@@ -223,22 +221,6 @@ public class AccessLogRecord {
 
     public void setResponseBody(String responseBody) {
         this.responseBody = responseBody;
-    }
-
-    public String getModule() {
-        return module;
-    }
-
-    public void setModule(String module) {
-        this.module = module;
-    }
-
-    public String getOperation() {
-        return operation;
-    }
-
-    public void setOperation(String operation) {
-        this.operation = operation;
     }
 
     public LocalDateTime getBeginTime() {

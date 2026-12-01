@@ -1,5 +1,7 @@
 package com.sfi.matrix.boot.starter.security.identity;
 
+import com.sfi.matrix.boot.common.accesslog.AccessIdentity;
+import com.sfi.matrix.boot.common.accesslog.AccessLogAttributes;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +21,19 @@ import java.util.Set;
 public final class IdentityContextSupport {
 
     private IdentityContextSupport() {
+    }
+
+    /**
+     * HTTP 请求的身份装配：在 {@link #applyUser(LoginUser)} 基础上，
+     * 同步写一份与认证实现无关的身份快照到 request attribute——访问日志 Filter 位于
+     * Security 链外层，后置时 LoginContext 已清理，只能从 attribute 读身份。
+     */
+    public static void applyUser(LoginUser user, HttpServletRequest request) {
+        applyUser(user);
+        String username = user.getDisplayName() == null ? user.getAccountNo() : user.getDisplayName();
+        String userType = user.getAccountType() == null ? null : user.getAccountType().name();
+        request.setAttribute(AccessLogAttributes.IDENTITY, new AccessIdentity(
+                user.getAccountId(), username, userType, user.getTenantId(), user.getDeviceId()));
     }
 
     /** 登录用户装入上下文：LoginContext + SecurityContext（角色自动补 ROLE_ 前缀）。 */

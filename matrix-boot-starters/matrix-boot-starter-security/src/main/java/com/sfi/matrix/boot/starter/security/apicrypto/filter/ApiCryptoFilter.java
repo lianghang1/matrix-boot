@@ -3,28 +3,19 @@ package com.sfi.matrix.boot.starter.security.apicrypto.filter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.sfi.matrix.boot.common.accesslog.AccessIdentity;
 import com.sfi.matrix.boot.common.accesslog.AccessLogAttributes;
-import com.sfi.matrix.boot.common.accesslog.AccessLogRecord;
-import com.sfi.matrix.boot.common.accesslog.AccessLogRecorder;
-import com.sfi.matrix.boot.common.accesslog.AccessLogSanitizer;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoContext;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoEnvelope;
 import com.sfi.matrix.boot.common.apicrypto.ApiCryptoProperties;
-import com.sfi.matrix.boot.common.constant.FilterOrder;
-import com.sfi.matrix.boot.common.constant.TraceConstants;
 import com.sfi.matrix.boot.common.exception.BizException;
 import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.common.result.R;
-import com.sfi.matrix.boot.common.util.IpUtils;
 import com.sfi.matrix.boot.starter.crypto.CryptoUtils;
 import com.sfi.matrix.boot.starter.security.apicrypto.support.ApiCryptoModeResolver;
 import com.sfi.matrix.boot.starter.security.apicrypto.support.ApiCryptoNonceStore;
 import com.sfi.matrix.boot.starter.security.filter.CachedBodyRequestWrapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.method.HandlerMethod;
@@ -34,32 +25,34 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
+import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.concurrent.TimeUnit;
 
 /**
- * 接口传输加解密 Filter：把原 RequestBodyAdvice/ResponseBodyAdvice 的逻辑平移到 Filter 层。
+ * 接口传输加解密 Filter：只负责加解密，不碰访问日志。
  *
- * <p>为什么平移：统一访问日志 AccessLogFilter 必须读到「解密后的明文 body」与「加密前的明文响应」。
- * Advice 在 DispatcherServlet 内部，Filter 在外侧——若加解密留在 Advice，AccessLogFilter 只能读到
- * 密文。把加解密提到 Filter 并锁死顺序 API_CRYPTO &lt; ACCESS_LOG，即可保证访问日志读到明文。</p>
+ * <p>顺序：被 AccessLogFilter（外层）包住。请求解密成功后把明文 body 写入
+ * {@link AccessLogAttributes#PLAIN_REQUEST_BODY}，响应加密前把明文响应写入
+ * {@link AccessLogAttributes#PLAIN_RESPONSE_BODY}——访问日志 Filter 从 attribute 取明文，
+ * 不依赖 Filter 嵌套顺序。这样任何到达 Servlet 的请求（含解密失败）都由 AccessLogFilter
+ * 统一采集，加解密与日志解耦。</p>
  *
  * <p>处理流程：
  * <ol>
  *   <li>请求侧：RequestMappingHandlerMapping 解析 HandlerMethod → 判定是否加密 → 读外层信封
- *       → 私钥解 key → 对称解 payload → 时间戳/nonce 防重放 → key 存入 ApiCryptoContext
+ *       → 私钥解 key → 对称解 payload → 时间戳/nonce 防重放 → key 存 ApiCryptoContext
  *       → 用明文 body 重建 request 交下游；</li>
- *   <li>响应侧：ContentCachingResponseWrapper 捕获业务写入的明文 → 解析 R → 加密 data
- *       → 重写响应字节。</li>
+ *   <li>响应侧：ContentCachingResponseWrapper 捕获业务写入的明文 → 写明文快照 attribute
+ *       → 解析 R → 加密 data → 重写响应字节。</li>
  * </ol>
  *
  * <p>解密失败发生在 DispatcherServlet 之前，ControllerAdvice 够不到，因此本 Filter 自行写回明文
- * {@code R.fail(CRYPTO_ERROR)}，并把异常写入 request attribute 供访问日志记录。</p>
+ * {@code R.fail(CRYPTO_ERROR)}，并把异常写入 SYSTEM_EXCEPTION attribute 供访问日志记录。</p>
  *
  * @author lianghang
  */
@@ -73,18 +66,15 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
     private final ApiCryptoProperties properties;
     private final ApiCryptoNonceStore nonceStore;
     private final RequestMappingHandlerMapping handlerMapping;
-    private final ObjectProvider<AccessLogRecorder> recorderProvider;
 
     public ApiCryptoFilter(ApiCryptoModeResolver resolver, ObjectMapper objectMapper,
                            ApiCryptoProperties properties, ApiCryptoNonceStore nonceStore,
-                           RequestMappingHandlerMapping handlerMapping,
-                           ObjectProvider<AccessLogRecorder> recorderProvider) {
+                           RequestMappingHandlerMapping handlerMapping) {
         this.resolver = resolver;
         this.objectMapper = objectMapper;
         this.properties = properties;
         this.nonceStore = nonceStore;
         this.handlerMapping = handlerMapping;
-        this.recorderProvider = recorderProvider;
     }
 
     @Override
@@ -104,11 +94,11 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
             try {
                 requestToUse = decryptRequest(request);
             } catch (BizException e) {
-                handleDecryptFailure(request, response, e);
+                markFailureAndRespond(request, response, e);
                 return;
             } catch (Exception e) {
                 log.warn("[api-crypto] 请求解密失败: {}", e.getMessage());
-                handleDecryptFailure(request, response,
+                markFailureAndRespond(request, response,
                         new BizException(GlobalErrorCode.CRYPTO_ERROR, "请求数据解密失败"));
                 return;
             }
@@ -118,7 +108,7 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(requestToUse, responseWrapper);
             if (encrypt && ApiCryptoContext.hasSymmetricKey()) {
-                encryptResponse(responseWrapper, ApiCryptoContext.getSymmetricKey());
+                encryptResponse(request, responseWrapper, ApiCryptoContext.getSymmetricKey());
             }
         } finally {
             responseWrapper.copyBodyToResponse();
@@ -126,7 +116,7 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
         }
     }
 
-    /** 请求侧解密：信封 → key → payload → 防重放 → 明文 request。 */
+    /** 请求侧解密：信封 → key → payload → 防重放 → 明文 request（明文 body 另写 attribute）。 */
     private HttpServletRequest decryptRequest(HttpServletRequest request) throws Exception {
         byte[] raw = readAll(request.getInputStream());
         String json = new String(raw, UTF8);
@@ -153,24 +143,29 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
         // 4) key 存上下文（响应加密复用）
         ApiCryptoContext.setSymmetricKey(key);
 
-        // 5) 用明文 body 重建 request——下游与访问日志都读到明文
+        // 5) 用明文 body 重建 request，并把明文快照写入 attribute 供访问日志读取
         byte[] plainBytes = objectMapper.writeValueAsBytes(body);
+        request.setAttribute(AccessLogAttributes.PLAIN_REQUEST_BODY, plainBytes);
         return new CachedBodyRequestWrapper(request, plainBytes);
     }
 
     /**
-     * 响应侧加密：读缓存的明文 R → 加密 data → 重写。
+     * 响应侧加密：读缓存的明文 R → 写明文快照 → 加密 data → 重写。
      *
      * <p>只处理标准 R 结构（有 {@code code} 字段）且 data 非 null 的响应；非 R、data 为空
      * 原样放行。加密的是 data 节点的 JSON 文本，客户端解密后再 JSON.parse 还原业务对象。</p>
      */
-    private void encryptResponse(ContentCachingResponseWrapper wrapper, String key) throws IOException {
+    private void encryptResponse(HttpServletRequest request, ContentCachingResponseWrapper wrapper,
+                                 String key) throws IOException {
         byte[] content = wrapper.getContentAsByteArray();
         if (content.length == 0) {
             return;
         }
         Charset charset = charsetOf(wrapper.getCharacterEncoding());
         String body = new String(content, charset);
+        // 明文快照先写：无论是否标准 R，访问日志都记加密前的原文
+        request.setAttribute(AccessLogAttributes.PLAIN_RESPONSE_BODY, body);
+
         JsonNode root;
         try {
             root = objectMapper.readTree(body);
@@ -216,63 +211,24 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 解密失败：发生在 DispatcherServlet 之前，ControllerAdvice 与 AccessLogFilter（内层）
-     * 都够不到。本方法自行写回明文 {@code R.fail}，并落一条精简访问日志——保证失败请求也留痕。
+     * 解密失败：写明文 R.fail 并标记异常。AccessLogFilter（外层）的 finally 仍会执行，
+     * 从 SYSTEM_EXCEPTION attribute 读异常、从自身 response wrapper 读明文 R.fail，统一落库。
      */
-    private void handleDecryptFailure(HttpServletRequest request, HttpServletResponse response, BizException e) {
-        // 1) 写明文错误响应
+    private void markFailureAndRespond(HttpServletRequest request, HttpServletResponse response,
+                                       BizException e) {
+        request.setAttribute(AccessLogAttributes.SYSTEM_EXCEPTION, e);
         try {
             response.setStatus(HttpServletResponse.SC_OK);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(UTF8.name());
             R<Void> fail = R.fail(e.getErrorCode(), e.getMessage());
-            response.getWriter().write(objectMapper.writeValueAsString(fail));
+            String json = objectMapper.writeValueAsString(fail);
+            request.setAttribute(AccessLogAttributes.PLAIN_RESPONSE_BODY, json);
+            response.getWriter().write(json);
             response.getWriter().flush();
         } catch (Exception ex) {
             log.error("[api-crypto] 写回解密失败响应异常", ex);
         }
-        // 2) 自行落一条访问日志（AccessLogFilter 在链内层，此次不会执行）
-        try {
-            Object identity = request.getAttribute(AccessLogAttributes.IDENTITY);
-            AccessLogRecorder recorder = recorderProvider == null ? null : recorderProvider.getIfAvailable();
-            if (recorder != null) {
-                recorder.record(buildFailureRecord(request, e, identity instanceof AccessIdentity
-                        ? (AccessIdentity) identity : null));
-            }
-        } catch (Exception ex) {
-            log.debug("[api-crypto] 解密失败访问日志落库异常，忽略", ex);
-        }
-    }
-
-    /** 构造解密失败的精简访问日志：失败发生在认证前，身份多为空。 */
-    private AccessLogRecord buildFailureRecord(HttpServletRequest request, BizException e, AccessIdentity identity) {
-        AccessLogRecord record = new AccessLogRecord();
-        record.setTraceId(MDC.get(TraceConstants.TRACE_ID_KEY));
-        if (identity != null) {
-            record.setUserId(identity.getUserId());
-            record.setUsername(identity.getUsername());
-            record.setUserType(identity.getUserType());
-            record.setTenantId(identity.getTenantId());
-            record.setDeviceId(identity.getDeviceId());
-        }
-        record.setRequestMethod(request.getMethod());
-        record.setRequestUri(request.getRequestURI());
-        record.setQueryString(AccessLogSanitizer.sanitizeQuery(request.getQueryString(), 1000).getValue());
-        String ip = IpUtils.clientIp(request);
-        record.setClientIp(ip);
-        String ua = request.getHeader("User-Agent");
-        record.setUserAgent(AccessLogSanitizer.truncate(ua, 500).getValue());
-        record.setHttpStatus(200);
-        record.setResultCode(e.getErrorCode().getCode());
-        record.setResultMsg(e.getMessage());
-        record.setSuccess(Boolean.FALSE);
-        record.setErrorMsg(AccessLogSanitizer.sanitizeText(
-                e.getClass().getSimpleName() + ": " + e.getMessage(), 1000).getValue());
-        LocalDateTime now = LocalDateTime.now();
-        record.setBeginTime(now);
-        record.setEndTime(now);
-        record.setDurationMs(0L);
-        return record;
     }
 
     private HandlerMethod resolveHandlerMethod(HttpServletRequest request) {
@@ -292,21 +248,15 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
 
     private boolean isJsonRequest(HttpServletRequest request) {
         String contentType = request.getContentType();
-        if (contentType == null) {
-            return false;
-        }
-        String normalized = contentType.toLowerCase();
-        return normalized.contains(MediaType.APPLICATION_JSON_VALUE)
-                || normalized.contains("application/json")
-                || normalized.contains("+json");
+        return contentType != null && contentType.toLowerCase().contains("json");
     }
 
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
     }
 
-    private byte[] readAll(javax.servlet.ServletInputStream in) throws IOException {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    private byte[] readAll(ServletInputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[4096];
         int n;
         while ((n = in.read(buffer)) != -1) {
@@ -324,10 +274,5 @@ public class ApiCryptoFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             return UTF8;
         }
-    }
-
-    /** 供自动装配读取默认 order。 */
-    public static int order() {
-        return FilterOrder.API_CRYPTO;
     }
 }
