@@ -1,5 +1,7 @@
 package com.sfi.matrix.boot.web.apicrypto;
 
+import com.alibaba.ttl.TransmittableThreadLocal;
+
 /**
  * 接口传输加密的请求级上下文：保存本次请求由客户端带来、服务端解出的对称密钥。
  *
@@ -10,16 +12,18 @@ package com.sfi.matrix.boot.web.apicrypto;
  * {@link #isActive()} 决定是否加密，不再重复判定。未打标的请求（GET / form /
  * 注解未命中）响应不加密，也不会因缺 key 报错。</p>
  *
+ * <p>底座使用阿里 TransmittableThreadLocal，与登录身份等线程级上下文一致：
+ * 经线程池或 {@code @Async} 提交的任务同样取得到提交那一刻的密钥与标记。</p>
+ *
  * <p>生命周期严格绑定单个请求：Filter 在 finally 中调用 {@link #clear()}，
- * 避免线程池复用线程时把上一请求的密钥与标记带给下一请求。异步 Servlet 场景
- * （请求与响应跨线程）不在支持范围，此类请求拿不到标记，响应不加密。</p>
+ * 避免线程池复用线程时把上一请求的密钥与标记带给下一请求。</p>
  *
  * @author lianghang
  */
 public final class ApiCryptoContext {
 
-    private static final ThreadLocal<String> SYMMETRIC_KEY = new ThreadLocal<>();
-    private static final ThreadLocal<Boolean> ACTIVE = new ThreadLocal<>();
+    private static final TransmittableThreadLocal<String> SYMMETRIC_KEY = new TransmittableThreadLocal<>();
+    private static final TransmittableThreadLocal<Boolean> ACTIVE = new TransmittableThreadLocal<>();
 
     private ApiCryptoContext() {
     }
