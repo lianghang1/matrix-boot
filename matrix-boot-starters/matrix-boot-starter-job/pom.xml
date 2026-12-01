@@ -18,7 +18,7 @@
     <dependencies>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-common</artifactId>
+            <artifactId>matrix-boot-core</artifactId>
         </dependency>
         <dependency>
             <groupId>com.alibaba</groupId>

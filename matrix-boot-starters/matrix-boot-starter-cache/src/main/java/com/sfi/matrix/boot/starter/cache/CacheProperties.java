@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.cache;
 
-import com.sfi.matrix.boot.common.constant.RedisKeys;
+import com.sfi.matrix.boot.core.constant.RedisKeys;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**

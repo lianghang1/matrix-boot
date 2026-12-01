@@ -56,32 +56,24 @@
             <!-- 自产模块版本（与 BOM 同版发布，外部项目禁止自行写版本号） -->
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-common</artifactId>
+                <artifactId>matrix-boot-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-web</artifactId>
+                <artifactId>matrix-boot-web</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-crud</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-ip</artifactId>
                 <version>${project.version}</version>
             </dependency>
+
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-log</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-data-jpa</artifactId>
+                <artifactId>matrix-boot-data</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -89,21 +81,9 @@
                 <artifactId>matrix-boot-starter-liquibase</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-tenant</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-query</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-security</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
+
+
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-protection-core</artifactId>
@@ -129,31 +109,13 @@
                 <artifactId>matrix-boot-starter-job</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-message</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-crypto</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-powerjob</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-http</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.sfi.matrix.boot</groupId>
-                <artifactId>matrix-boot-starter-push</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
             <dependency>
                 <groupId>com.sfi.matrix.boot</groupId>
                 <artifactId>matrix-boot-starter-test</artifactId>
@@ -176,7 +138,7 @@
                 <version>${ttl.version}</version>
             </dependency>
 
-            <!-- BouncyCastle：SM3/SM4 国密（starter-crypto） -->
+            <!-- BouncyCastle：SM3/SM4 国密（core.crypto） -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk15to18</artifactId>
@@ -190,7 +152,7 @@
                 <version>${powerjob.version}</version>
             </dependency>
 
-            <!-- Hutool：按需引用单个模块（规约：禁止 hutool-all 全量传递），当前仅 starter-security 的验证码使用 -->
+            <!-- Hutool：按需引用单个模块（规约：禁止 hutool-all 全量传递），当前仅 web.security 的验证码使用 -->
             <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-captcha</artifactId>
@@ -252,7 +214,7 @@
                 <version>${okhttp.version}</version>
             </dependency>
 
-            <!-- Bean Searcher：starter-query 声明式动态检索（JDK8 兼容，与 JPA 正交共存） -->
+            <!-- Bean Searcher：data.query 声明式动态检索（JDK8 兼容，与 JPA 正交共存） -->
             <dependency>
                 <groupId>cn.zhxu</groupId>
                 <artifactId>bean-searcher-boot-starter</artifactId>

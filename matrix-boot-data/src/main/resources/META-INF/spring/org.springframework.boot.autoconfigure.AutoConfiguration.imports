@@ -1,0 +1,5 @@
+com.sfi.matrix.boot.data.jpa.config.DataJpaAutoConfiguration
+com.sfi.matrix.boot.data.jpa.config.DynamicDataSourceAutoConfiguration
+com.sfi.matrix.boot.data.query.config.MatrixDialectConfiguration
+com.sfi.matrix.boot.data.query.config.QueryAutoConfiguration
+com.sfi.matrix.boot.data.tenant.config.TenantAutoConfiguration

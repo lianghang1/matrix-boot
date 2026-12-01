@@ -2,12 +2,10 @@ package com.sfi.matrix.boot.starter.protection.config;
 
 import com.sfi.matrix.boot.starter.protection.core.AbuseGuard;
 import com.sfi.matrix.boot.starter.protection.idempotent.IdempotentAspect;
-import com.sfi.matrix.boot.starter.protection.identity.LoginIdentityLookup;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
 import com.sfi.matrix.boot.starter.protection.lock.DistributedLockAspect;
 import com.sfi.matrix.boot.starter.protection.core.RedisLockUtil;
 import com.sfi.matrix.boot.starter.protection.ratelimit.RateLimitAspect;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,10 +31,9 @@ public class ProtectionAutoConfiguration {
         return new RedisLockUtil(redisTemplate);
     }
 
-    /** 请求身份：security 在场时优先登录用户，缺席纯 header/IP 解析 */
     @Bean
-    public RequestIdentity requestIdentity(ObjectProvider<LoginIdentityLookup> loginLookup) {
-        return new RequestIdentity(loginLookup.getIfAvailable());
+    public RequestIdentity requestIdentity() {
+        return new RequestIdentity();
     }
 
     @Bean
@@ -57,16 +54,5 @@ public class ProtectionAutoConfiguration {
     @Bean
     public DistributedLockAspect distributedLockAspect(RedisLockUtil lockUtil) {
         return new DistributedLockAspect(lockUtil);
-    }
-
-    /** security 在场时启用登录身份查找（隔离类：本嵌套类条件不满足时整体不加载） */
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnClass(name = "com.sfi.matrix.boot.starter.security.identity.LoginContext")
-    static class SecurityIdentityConfiguration {
-
-        @Bean
-        LoginIdentityLookup loginIdentityLookup() {
-            return new LoginIdentityLookup();
-        }
     }
 }

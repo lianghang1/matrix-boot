@@ -1,8 +1,8 @@
 package com.sfi.matrix.boot.starter.protection.ratelimit;
 
-import com.sfi.matrix.boot.common.util.StringUtils;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.util.StringUtils;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
@@ -54,7 +54,7 @@ public class RateLimitAspect {
         if (dimensionValue == null) {
             return; // 无法确定维度（如无请求上下文）时放行，避免误伤内部调用
         }
-        String key = com.sfi.matrix.boot.common.constant.RedisKeys.RATE_LIMIT + rateLimit.dimension() + ":"
+        String key = com.sfi.matrix.boot.core.constant.RedisKeys.RATE_LIMIT + rateLimit.dimension() + ":"
                 + (rateLimit.key().isEmpty() ? "" : rateLimit.key() + ":") + dimensionValue;
         List<String> keys = Arrays.asList(key);
         Long count = redisTemplate.execute(SCRIPT, keys, String.valueOf(rateLimit.windowSeconds()));

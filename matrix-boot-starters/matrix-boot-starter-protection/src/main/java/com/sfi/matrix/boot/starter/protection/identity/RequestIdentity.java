@@ -1,32 +1,26 @@
 package com.sfi.matrix.boot.starter.protection.identity;
 
+import com.sfi.matrix.boot.core.identity.LoginContext;
+
 import javax.servlet.http.HttpServletRequest;
-import java.util.Objects;
 
 /**
  * 请求身份解析：登录用户 &gt; 网关注入的 X-Account-Id &gt; 客户端 IP。
  *
- * <p>真实登录身份（token 会话装入 LoginContext）最可信，优先；网关 header 仅作
- * 「网关已清洗身份」部署模式的回落；IP 是最后兜底。带前缀（acct:/hdr:/ip:）避免
- * 不同来源的同一字面值互相污染幂等/限流键。</p>
+ * <p>登录身份来自 core 的 {@link LoginContext}（最先取，最可信），网关 header 作为
+ * 「网关已清洗身份」部署模式的回落，IP 最后兜底。带前缀（acct:/hdr:/ip:）避免
+ * 不同来源的同一字面值互相污染幂等/限流键。core 是无条件依赖，身份容器恒在场，
+ * 无需条件装配或反射隔离。</p>
  *
  * @author lianghang
  */
 public class RequestIdentity {
 
-    private final LoginIdentityLookup loginLookup;
-
-    public RequestIdentity(LoginIdentityLookup loginLookup) {
-        this.loginLookup = loginLookup;
-    }
-
     /** 解析请求身份；请求本身无来源信息时返回 null（调用方自行放行）。 */
     public String resolve(HttpServletRequest request) {
-        if (loginLookup != null) {
-            Long accountId = loginLookup.currentAccountId();
-            if (accountId != null) {
-                return "acct:" + accountId;
-            }
+        Long accountId = LoginContext.currentAccountIdOrNull();
+        if (accountId != null) {
+            return "acct:" + accountId;
         }
         String header = request.getHeader("X-Account-Id");
         if (header != null && !header.isEmpty()) {
@@ -48,16 +42,5 @@ public class RequestIdentity {
             return ip;
         }
         return request.getRemoteAddr();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof RequestIdentity
-                && Objects.equals(loginLookup == null, ((RequestIdentity) o).loginLookup == null);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(loginLookup == null);
     }
 }

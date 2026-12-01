@@ -1,7 +1,7 @@
 package com.sfi.matrix.boot.starter.protection.core;
 
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 
 /**
  * 防刷阈值触发异常（HTTP 429 语义）。

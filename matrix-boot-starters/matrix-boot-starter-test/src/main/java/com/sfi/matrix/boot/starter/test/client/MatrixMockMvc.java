@@ -2,7 +2,7 @@ package com.sfi.matrix.boot.starter.test.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sfi.matrix.boot.common.result.R;
+import com.sfi.matrix.boot.core.result.R;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;

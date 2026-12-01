@@ -23,7 +23,7 @@
         </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-common</artifactId>
+            <artifactId>matrix-boot-core</artifactId>
         </dependency>
 
         <!-- 本模块本身就是测试工具包，starter-test 全量编译依赖（使用方以 test scope 引入本模块） -->
@@ -50,12 +50,12 @@
         <!-- 切片按需引入：仅使用 @MatrixWebSlice / @MatrixDataSlice 时才真正加载以下类型 -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-web</artifactId>
+            <artifactId>matrix-boot-web</artifactId>
             <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-data-jpa</artifactId>
+            <artifactId>matrix-boot-data</artifactId>
             <optional>true</optional>
         </dependency>
         <dependency>

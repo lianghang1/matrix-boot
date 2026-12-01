@@ -16,24 +16,14 @@
     <description>技术组件聚合目录：全部 starter 收拢于此</description>
 
     <modules>
-        <module>matrix-boot-starter-web</module>
-        <module>matrix-boot-starter-crud</module>
-        <module>matrix-boot-starter-log</module>
         <module>matrix-boot-starter-ip</module>
-        <module>matrix-boot-starter-data-jpa</module>
         <module>matrix-boot-starter-liquibase</module>
-        <module>matrix-boot-starter-tenant</module>
-        <module>matrix-boot-starter-query</module>
-        <module>matrix-boot-starter-security</module>
         <module>matrix-boot-starter-protection-core</module>
         <module>matrix-boot-starter-protection</module>
         <module>matrix-boot-starter-redis</module>
         <module>matrix-boot-starter-cache</module>
         <module>matrix-boot-starter-job</module>
-        <module>matrix-boot-starter-crypto</module>
-        <module>matrix-boot-starter-message</module>
         <module>matrix-boot-starter-powerjob</module>
-        <module>matrix-boot-starter-push</module>
         <module>matrix-boot-starter-test</module>
     </modules>
 </project>

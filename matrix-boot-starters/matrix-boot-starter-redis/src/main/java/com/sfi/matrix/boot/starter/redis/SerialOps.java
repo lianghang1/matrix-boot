@@ -1,8 +1,8 @@
 package com.sfi.matrix.boot.starter.redis;
 
-import com.sfi.matrix.boot.common.util.StringUtils;
-import com.sfi.matrix.boot.common.constant.RedisKeys;
-import com.sfi.matrix.boot.common.util.DateUtils;
+import com.sfi.matrix.boot.core.util.StringUtils;
+import com.sfi.matrix.boot.core.constant.RedisKeys;
+import com.sfi.matrix.boot.core.util.DateUtils;
 
 import java.time.Duration;
 import java.time.LocalDate;

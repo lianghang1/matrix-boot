@@ -1,8 +1,8 @@
 package com.sfi.matrix.boot.starter.protection.idempotent;
 
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.common.constant.RedisKeys;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.constant.RedisKeys;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
 import com.sfi.matrix.boot.starter.protection.support.SpelKeyResolver;
 import org.aspectj.lang.ProceedingJoinPoint;

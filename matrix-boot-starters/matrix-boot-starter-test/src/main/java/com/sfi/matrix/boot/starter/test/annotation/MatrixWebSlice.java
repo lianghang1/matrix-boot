@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.test.annotation;
 
-import com.sfi.matrix.boot.starter.web.config.WebAutoConfiguration;
+import com.sfi.matrix.boot.web.config.WebAutoConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.core.annotation.AliasFor;
@@ -31,7 +31,13 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Inherited
-@WebMvcTest
+@WebMvcTest(properties = {
+        "spring.autoconfigure.exclude="
+                + "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,"
+                + "org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration,"
+                + "com.sfi.matrix.boot.web.security.config.MatrixSecurityAutoConfiguration,"
+                + "com.sfi.matrix.boot.web.security.token.config.TokenAutoConfiguration"
+})
 @ImportAutoConfiguration(WebAutoConfiguration.class)
 public @interface MatrixWebSlice {
 

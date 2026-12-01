@@ -1,0 +1,4 @@
+com.sfi.matrix.boot.web.config.WebAutoConfiguration
+com.sfi.matrix.boot.web.security.config.MatrixSecurityAutoConfiguration
+com.sfi.matrix.boot.web.security.token.config.TokenAutoConfiguration
+com.sfi.matrix.boot.web.apicrypto.config.ApiCryptoAutoConfiguration

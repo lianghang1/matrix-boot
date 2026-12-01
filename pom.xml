@@ -22,8 +22,9 @@
     <modules>
         <module>matrix-boot-parent</module>
         <module>matrix-boot-dependencies</module>
-        <module>matrix-boot-common</module>
-        <module>matrix-boot-http</module>
+        <module>matrix-boot-core</module>
+        <module>matrix-boot-data</module>
+        <module>matrix-boot-web</module>
         <module>matrix-boot-starters</module>
     </modules>
 

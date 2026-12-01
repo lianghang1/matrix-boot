@@ -15,8 +15,8 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * IDE 自动导入会随机挑选造成风格漂移。本规约把「统一入口」从口头约定变成构建约束：</p>
  *
  * <ul>
- *   <li>字符串判空/转换 → 只允许 {@code com.sfi.matrix.boot.common.util.StringUtils}（继承 lang3）；</li>
- *   <li>集合判空/运算 → 只允许 {@code com.sfi.matrix.boot.common.util.CollUtils}（组合门面）；</li>
+ *   <li>字符串判空/转换 → 只允许 {@code com.sfi.matrix.boot.core.util.StringUtils}（继承 lang3）；</li>
+ *   <li>集合判空/运算 → 只允许 {@code com.sfi.matrix.boot.core.util.CollUtils}（组合门面）；</li>
  *   <li>guava 高级结构（BiMap/Multimap 等）不受限，直接 import 原生类；</li>
  *   <li>hutool 领域模块（如 captcha 图像渲染）不受限——本规约只收口「通用工具」。</li>
  * </ul>
@@ -39,7 +39,7 @@ public final class MatrixArchRules {
             new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("not the StringUtils facade") {
                 @Override
                 public boolean apply(com.tngtech.archunit.core.domain.JavaClass input) {
-                    return !"com.sfi.matrix.boot.common.util.StringUtils".equals(input.getFullName());
+                    return !"com.sfi.matrix.boot.core.util.StringUtils".equals(input.getFullName());
                 }
             };
 
@@ -47,19 +47,19 @@ public final class MatrixArchRules {
     public static final ArchRule NO_DIRECT_LANG3_STRING_UTILS =
             noClasses().that(NOT_STRING_FACADE).should().dependOnClassesThat()
                     .haveFullyQualifiedName("org.apache.commons.lang3.StringUtils")
-                    .because("字符串工具统一走 com.sfi.matrix.boot.common.util.StringUtils（继承 lang3 全量方法）");
+                    .because("字符串工具统一走 com.sfi.matrix.boot.core.util.StringUtils（继承 lang3 全量方法）");
 
     /** 禁止 Spring 的 StringUtils——与门面同名异义，是风格漂移的主要来源 */
     public static final ArchRule NO_SPRING_STRING_UTILS =
             noClasses().should().dependOnClassesThat()
                     .haveFullyQualifiedName("org.springframework.util.StringUtils")
-                    .because("字符串工具统一走 com.sfi.matrix.boot.common.util.StringUtils");
+                    .because("字符串工具统一走 com.sfi.matrix.boot.core.util.StringUtils");
 
     /** 禁止 hutool StrUtil——通用字符串工具已由门面覆盖 */
     public static final ArchRule NO_HUTOOL_STR_UTIL =
             noClasses().should().dependOnClassesThat()
                     .haveFullyQualifiedName("cn.hutool.core.util.StrUtil")
-                    .because("字符串工具统一走 com.sfi.matrix.boot.common.util.StringUtils；hutool 仅允许领域模块（captcha）");
+                    .because("字符串工具统一走 com.sfi.matrix.boot.core.util.StringUtils；hutool 仅允许领域模块（captcha）");
 
     /** 禁止 hutool CollUtil/CollectionUtil——集合运算走 CollUtils 或 guava 原生类 */
     public static final ArchRule NO_HUTOOL_COLL_UTIL =
@@ -69,7 +69,7 @@ public final class MatrixArchRules {
                     .haveFullyQualifiedName("cn.hutool.core.collection.CollUtil")
                     .orShould().dependOnClassesThat()
                     .haveFullyQualifiedName("cn.hutool.core.collection.CollectionUtil")
-                    .because("集合工具统一走 com.sfi.matrix.boot.common.util.CollUtils（组合 guava/Spring）");
+                    .because("集合工具统一走 com.sfi.matrix.boot.core.util.CollUtils（组合 guava/Spring）");
 
     private MatrixArchRules() {
     }

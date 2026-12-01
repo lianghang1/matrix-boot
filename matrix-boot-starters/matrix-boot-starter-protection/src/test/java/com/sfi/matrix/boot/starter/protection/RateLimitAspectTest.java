@@ -1,11 +1,11 @@
 package com.sfi.matrix.boot.starter.protection;
 
-import com.sfi.matrix.boot.common.exception.BizException;
+import com.sfi.matrix.boot.core.exception.BizException;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
 import com.sfi.matrix.boot.starter.protection.ratelimit.RateLimit;
 import com.sfi.matrix.boot.starter.protection.ratelimit.RateLimitAspect;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
-import com.sfi.matrix.boot.starter.security.identity.LoginUser;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginUser;
 import org.aspectj.lang.JoinPoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,7 +45,7 @@ class RateLimitAspectTest {
     @BeforeEach
     void setUp() {
         redisTemplate = mock(StringRedisTemplate.class);
-        aspect = new RateLimitAspect(redisTemplate, new RequestIdentity(null));
+        aspect = new RateLimitAspect(redisTemplate, new RequestIdentity());
         joinPoint = mock(JoinPoint.class);
     }
 
@@ -156,7 +156,7 @@ class RateLimitAspectTest {
         when(redisTemplate.execute(any(RedisScript.class), anyList(), anyString())).thenReturn(1L);
 
         RateLimitAspect securityAware = new RateLimitAspect(redisTemplate,
-                new RequestIdentity(new com.sfi.matrix.boot.starter.protection.identity.LoginIdentityLookup()));
+                new RequestIdentity());
         assertDoesNotThrow(() -> securityAware.check(joinPoint, rateLimit(10, 1, "account", "")));
         ArgumentCaptor<List<String>> keys = ArgumentCaptor.forClass((Class) List.class);
         verify(redisTemplate).execute(any(RedisScript.class), keys.capture(), anyString());

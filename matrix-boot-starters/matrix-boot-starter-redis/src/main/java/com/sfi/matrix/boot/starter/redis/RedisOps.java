@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.redis;
 
-import com.sfi.matrix.boot.common.util.JsonUtils;
+import com.sfi.matrix.boot.core.util.JsonUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.time.Duration;
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  *       杜绝「存裸串、读按 JSON 解析」的读写不对称</li>
  *   <li><b>TTL 强制</b>：{@code set} 系列必须显式传 TTL，传 {@link Duration#ZERO} 才表示永久——
  *       从 API 层杜绝「忘设过期」导致的 key 永久泄漏</li>
- *   <li>key 规约：前缀一律引用 {@link com.sfi.matrix.boot.common.constant.RedisKeys} 常量，禁止裸字符串</li>
+ *   <li>key 规约：前缀一律引用 {@link com.sfi.matrix.boot.core.constant.RedisKeys} 常量，禁止裸字符串</li>
  * </ul>
  *
  * <p>刻意<b>不封装</b> hash 复杂操作 / list / set / zset / pipeline / Lua——

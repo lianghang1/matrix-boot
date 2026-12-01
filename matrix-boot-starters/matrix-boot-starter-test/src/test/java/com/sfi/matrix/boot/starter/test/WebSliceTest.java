@@ -1,13 +1,12 @@
 package com.sfi.matrix.boot.starter.test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.starter.test.annotation.MatrixWebSlice;
 import com.sfi.matrix.boot.starter.test.client.MatrixMockMvc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -29,7 +28,6 @@ class WebSliceTest {
      * 范围内，{@code controllers} 属性进一步收窄到被测对象。
      */
     @SpringBootConfiguration
-    @EnableAutoConfiguration
     @ComponentScan(basePackageClasses = WebSliceTest.class)
     static class TestBoot {
 

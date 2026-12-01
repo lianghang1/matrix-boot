@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
  */
 public class AbuseGuard {
 
-    private static final String KEY_PREFIX = com.sfi.matrix.boot.common.constant.RedisKeys.ABUSE;
+    private static final String KEY_PREFIX = com.sfi.matrix.boot.core.constant.RedisKeys.ABUSE;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final StringRedisTemplate redisTemplate;

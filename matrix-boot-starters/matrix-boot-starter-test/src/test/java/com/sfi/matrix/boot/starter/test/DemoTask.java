@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.test;
 
-import com.sfi.matrix.boot.starter.data.jpa.entity.BaseEntity;
+import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
 
 import javax.persistence.Entity;
 import javax.persistence.Table;

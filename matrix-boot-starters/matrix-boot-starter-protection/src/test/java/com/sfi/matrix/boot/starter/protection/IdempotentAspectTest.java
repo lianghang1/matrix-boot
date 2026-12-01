@@ -1,11 +1,11 @@
 package com.sfi.matrix.boot.starter.protection;
 
-import com.sfi.matrix.boot.common.exception.BizException;
+import com.sfi.matrix.boot.core.exception.BizException;
 import com.sfi.matrix.boot.starter.protection.idempotent.Idempotent;
 import com.sfi.matrix.boot.starter.protection.idempotent.IdempotentAspect;
 import com.sfi.matrix.boot.starter.protection.identity.RequestIdentity;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
-import com.sfi.matrix.boot.starter.security.identity.LoginUser;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginUser;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.AfterEach;
@@ -52,7 +52,7 @@ class IdempotentAspectTest {
         redisTemplate = mock(StringRedisTemplate.class);
         valueOps = mock(ValueOperations.class);
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
-        aspect = new IdempotentAspect(redisTemplate, new RequestIdentity(null));
+        aspect = new IdempotentAspect(redisTemplate, new RequestIdentity());
         pjp = mock(ProceedingJoinPoint.class);
         when(pjp.getArgs()).thenReturn(new Object[]{"a1", null});
     }
@@ -190,7 +190,7 @@ class IdempotentAspectTest {
         when(valueOps.setIfAbsent(anyString(), anyString(), any())).thenReturn(true);
 
         IdempotentAspect securityAware = new IdempotentAspect(redisTemplate,
-                new RequestIdentity(new com.sfi.matrix.boot.starter.protection.identity.LoginIdentityLookup()));
+                new RequestIdentity());
         assertDoesNotThrow(() -> securityAware.around(pjp, idempotent(10)));
 
         ArgumentCaptor<String> key = ArgumentCaptor.forClass(String.class);

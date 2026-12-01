@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.job;
 
-import com.sfi.matrix.boot.common.constant.TraceConstants;
+import com.sfi.matrix.boot.core.constant.TraceConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;

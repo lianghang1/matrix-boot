@@ -4,32 +4,28 @@
 
 ## 模块
 
+依赖分层：`core`（纯地基）← `data`（数据访问）← `web`（Web 与安全），三者为顶层模块；`starters/` 放彼此独立、可单独选装的叶子能力。
+
 ```
 matrix-boot/
 ├── matrix-boot-parent           统一父 POM：版本 + 插件基线，外部项目继承它复用
 ├── matrix-boot-dependencies     BOM：全部依赖版本唯一出口
-├── matrix-boot-common           公共工具（异常/JSON/日期/枚举等）
-├── matrix-boot-http             纯 Java HTTP 客户端库（okhttp 封装：超时/重试/traceId/签名；无 Spring 依赖）
-└── matrix-boot-starters/        能力积木，按需依赖，自动装配
-    ├── matrix-boot-starter-web           Web 基础：traceId / 全局异常 / 访问日志 / Jackson
-    ├── matrix-boot-starter-log           日志基线
+├── matrix-boot-core             地基：R/异常/JSON/日期/枚举契约 + HTTP 客户端(okhttp) + 身份载体(LoginContext/LoginUser) + 数据权限契约 + 加解密算法(CryptoUtils/存储加密)
+├── matrix-boot-data             数据访问：BaseEntity/雪花ID/乐观锁/多数据源 + 动态检索(Bean Searcher/doNativeQuery) + 多租户(opt-in) + 数据权限双通路
+├── matrix-boot-web              Web 与安全：traceId/全局异常/访问日志/Jackson + 认证鉴权(SecurityFilterChain/@Anonymous/权限码模式开关/token会话) + API 加解密 + CRUD 基类 + 日志基线
+└── matrix-boot-starters/        叶子能力积木，按需依赖，自动装配
     ├── matrix-boot-starter-ip            IP 归属地解析
-    ├── matrix-boot-starter-data-jpa      数据访问：BaseEntity / 雪花 ID / 乐观锁 / 多数据源 @TargetDataSource
     ├── matrix-boot-starter-liquibase     Liquibase 集成：国产库 Database 派生 / 多数据源按库迁移（可选）
-    ├── matrix-boot-starter-tenant        多租户：JPA @Filter / Bean Searcher / findById 兜底三通路（opt-in 可选）
-    ├── matrix-boot-starter-query         动态检索（Bean Searcher 封装 + doNativeQuery；复杂 SQL 优先内联 @SearchBean）
-    ├── matrix-boot-starter-security      认证鉴权：SecurityFilterChain + @Anonymous + 业务授权模式开关(permission-mode=code|url，默认 code，只挂一套拦截器) + @RequirePerm/@CrudPerm 权限码授权(配 @CrudPermSlot) + token 会话(Redis) / 身份上下文
     ├── matrix-boot-starter-redis         Redis 基建：RedisOps 薄门面(TTL 强制) + SerialOps 单号
     ├── matrix-boot-starter-cache         Spring Cache 两级实现：Caffeine L1 + Redis L2，Redis 缺席退化纯内存（独立于 redis starter）
-    ├── matrix-boot-starter-protection-core 服务保护轻量核：AbuseGuard / RedisLockUtil（供 job / message 复用）
+    ├── matrix-boot-starter-protection-core 服务保护轻量核：AbuseGuard / RedisLockUtil
     ├── matrix-boot-starter-protection    限流 / 幂等 / 分布式锁（注解切面）
     ├── matrix-boot-starter-job           AbstractJob 定时任务体系（执行日志 / 分布式锁）
     ├── matrix-boot-starter-powerjob      PowerJob 执行器适配
-    ├── matrix-boot-starter-crypto        敏感字段加密（AES-256-GCM / SM4）
-    ├── matrix-boot-starter-message       短信 + 邮件
-    ├── matrix-boot-starter-push          实时推送：SSE(默认) + WebSocket(matrix-boot.ws.enabled=true) 双通道
     └── matrix-boot-starter-test          统一测试底座
 ```
+
+> 说明：`common`/`http`/`starter-crypto` 已并入 `core`；`starter-security`/`starter-log`/`starter-crud` 已并入 `web`；`starter-data-jpa`/`starter-query`/`starter-tenant` 已并入 `data`；`starter-push`/`starter-message` 已删除（无业务引用）。审计人与数据权限不再经中间 Holder 转发，统一直读 core 身份上下文。
 
 ## 项目怎么用
 
@@ -46,7 +42,7 @@ matrix-boot/
 ```xml
 <dependency>
     <groupId>com.sfi.matrix.boot</groupId>
-    <artifactId>matrix-boot-starter-web</artifactId>
+    <artifactId>matrix-boot-web</artifactId>
 </dependency>
 ```
 

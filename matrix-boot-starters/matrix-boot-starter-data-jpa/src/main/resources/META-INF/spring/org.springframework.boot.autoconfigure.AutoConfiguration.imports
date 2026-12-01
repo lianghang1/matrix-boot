@@ -1,2 +1,0 @@
-com.sfi.matrix.boot.starter.data.jpa.config.DataJpaAutoConfiguration
-com.sfi.matrix.boot.starter.data.jpa.config.DynamicDataSourceAutoConfiguration

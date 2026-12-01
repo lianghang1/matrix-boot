@@ -2,7 +2,7 @@ package com.sfi.matrix.boot.starter.cache;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
-import com.sfi.matrix.boot.common.util.JsonUtils;
+import com.sfi.matrix.boot.core.util.JsonUtils;
 import org.springframework.cache.CacheManager;
 import org.springframework.data.redis.core.StringRedisTemplate;
 

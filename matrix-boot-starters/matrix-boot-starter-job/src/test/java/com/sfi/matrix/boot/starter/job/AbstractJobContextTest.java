@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.job;
 
-import com.sfi.matrix.boot.common.constant.TraceConstants;
+import com.sfi.matrix.boot.core.constant.TraceConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;

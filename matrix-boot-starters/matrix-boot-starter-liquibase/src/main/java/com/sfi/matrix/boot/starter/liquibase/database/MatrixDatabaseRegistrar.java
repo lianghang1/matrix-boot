@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.liquibase.database;
 
-import com.sfi.matrix.boot.common.database.DatabaseType;
+import com.sfi.matrix.boot.core.database.DatabaseType;
 import com.sfi.matrix.boot.starter.liquibase.config.LiquibaseDatabaseDeclarations;
 import liquibase.database.Database;
 import liquibase.database.DatabaseFactory;

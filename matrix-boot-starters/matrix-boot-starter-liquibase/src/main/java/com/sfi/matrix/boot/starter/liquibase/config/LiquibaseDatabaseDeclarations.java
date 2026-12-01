@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.liquibase.config;
 
-import com.sfi.matrix.boot.common.database.DatabaseType;
+import com.sfi.matrix.boot.core.database.DatabaseType;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.core.env.Environment;

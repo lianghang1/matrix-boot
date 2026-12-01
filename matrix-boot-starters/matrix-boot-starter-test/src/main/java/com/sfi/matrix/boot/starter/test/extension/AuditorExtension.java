@@ -1,6 +1,7 @@
 package com.sfi.matrix.boot.starter.test.extension;
 
-import com.sfi.matrix.boot.starter.data.jpa.audit.MatrixAuditorHolder;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginUser;
 import com.sfi.matrix.boot.starter.test.annotation.WithAuditor;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -10,28 +11,27 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import java.lang.reflect.Method;
 
 /**
- * {@link WithAuditor} 的 JUnit 扩展：测试方法前写审计人、方法后清理。
+ * {@link WithAuditor} 的 JUnit 扩展：测试方法前装一个合成登录身份、方法后清理。
  *
- * <p>类级与方法级注解均支持，方法级优先；兜底默认值 tester，保证单独标注
- * {@code @WithAuditor} 不带参数时语义明确。</p>
+ * <p>审计人现在来自 core 的 {@link LoginContext} 当前身份 accountId，
+ * 本扩展据此合成 LoginUser，保证 JPA Auditing 与数据权限切面取到一致的身份。</p>
  *
  * @author lianghang
  */
 public class AuditorExtension implements BeforeEachCallback, AfterEachCallback {
 
-    private static final String KEY = "matrixAuditor";
-
     @Override
     public void beforeEach(ExtensionContext context) {
         WithAuditor annotation = resolve(context);
-        String auditor = annotation == null ? "tester" : annotation.value();
-        context.getStore(ExtensionContext.Namespace.GLOBAL).put(KEY, auditor);
-        MatrixAuditorHolder.set(auditor);
+        long accountId = annotation == null ? 1L : annotation.value();
+        LoginUser user = new LoginUser();
+        user.setAccountId(accountId);
+        LoginContext.set(user);
     }
 
     @Override
     public void afterEach(ExtensionContext context) {
-        MatrixAuditorHolder.clear();
+        LoginContext.clear();
     }
 
     private WithAuditor resolve(ExtensionContext context) {

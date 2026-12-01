@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author lianghang
  */
 @MatrixDataSlice
-@WithAuditor("tester")
+@WithAuditor(1001L)
 class DataSliceTest {
 
     /**
@@ -35,7 +35,7 @@ class DataSliceTest {
     private DemoTaskRepository repository;
 
     @Test
-    @WithAuditor("alice")
+    @WithAuditor(2002L)
     void snowflakeIdAndAuditFieldsFilledAutomatically() {
         DemoTask task = new DemoTask();
         task.setTitle("写周报");
@@ -44,7 +44,7 @@ class DataSliceTest {
         // 雪花主键在应用侧生成
         assertNotNull(saved.getId());
         // 审计人来自 @WithAuditor（方法级优先于类级 tester）
-        assertEquals("alice", saved.getCreateBy());
+        assertEquals("2002", saved.getCreateBy());
         assertNotNull(saved.getCreateTime());
         // 逻辑删除默认关闭
         assertEquals(Boolean.FALSE, saved.getDeleted());
@@ -55,7 +55,7 @@ class DataSliceTest {
         DemoTask task = new DemoTask();
         task.setTitle("代码评审");
         DemoTask saved = repository.saveAndFlush(task);
-        assertEquals("tester", saved.getCreateBy());
+        assertEquals("1001", saved.getCreateBy());
         assertTrue(saved.getId() > 0);
     }
 }

@@ -1,0 +1,2 @@
+com.sfi.matrix.boot.core.config.CommonAutoConfiguration
+com.sfi.matrix.boot.core.crypto.CryptoAutoConfiguration

@@ -1,6 +1,6 @@
 package com.sfi.matrix.boot.starter.powerjob;
 
-import com.sfi.matrix.boot.common.util.StringUtils;
+import com.sfi.matrix.boot.core.util.StringUtils;
 import com.sfi.matrix.boot.starter.job.AbstractJob;
 import com.sfi.matrix.boot.starter.job.JobExecutor;
 import org.slf4j.Logger;
