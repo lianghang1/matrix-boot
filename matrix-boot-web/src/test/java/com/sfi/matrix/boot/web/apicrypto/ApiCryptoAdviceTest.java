@@ -8,9 +8,9 @@ import com.sfi.matrix.boot.core.crypto.CryptoUtils;
 import com.sfi.matrix.boot.core.exception.BizException;
 import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.core.result.R;
-import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoRequestBodyAdvice;
 import com.sfi.matrix.boot.web.apicrypto.annotation.ApiCrypto;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoModeResolver;
+import com.sfi.matrix.boot.web.response.ApiRequestAdvice;
 import com.sfi.matrix.boot.web.response.ApiResponseAdvice;
 import com.sfi.matrix.boot.web.response.ResponseWrapProperties;
 import org.springframework.beans.factory.ObjectProvider;
@@ -65,7 +65,7 @@ class ApiCryptoAdviceTest {
     private ApiCryptoModeResolver resolver;
     private String privateKey;
     private String publicKey;
-    private ApiCryptoRequestBodyAdvice requestAdvice;
+    private ApiRequestAdvice requestAdvice;
     private ApiResponseAdvice responseAdvice;
 
     @BeforeEach
@@ -83,7 +83,7 @@ class ApiCryptoAdviceTest {
         resolver = new ApiCryptoModeResolver(properties);
 
         // nonceStore 传 null：本测试不覆盖 Redis 去重（由集成层保证）
-        requestAdvice = new ApiCryptoRequestBodyAdvice(resolver, mapper, properties, null);
+        requestAdvice = new ApiRequestAdvice(resolver, mapper, properties, null);
         ObjectProvider<ApiCryptoProperties> cryptoProvider = new ObjectProvider<ApiCryptoProperties>() {
             @Override
             public ApiCryptoProperties getObject() {
@@ -149,6 +149,15 @@ class ApiCryptoAdviceTest {
         Method plain = SampleController.class.getMethod("plain", String.class);
         assertTrue(!requestAdvice.supports(new MethodParameter(plain, 0), String.class,
                 MappingJackson2HttpMessageConverter.class));
+    }
+
+    /** 开关关闭：supports 直接返回 false，不打标、不解密（开关只控制行为，不影响 Bean 装配）。 */
+    @Test
+    void disabledModeDoesNotIntercept() throws Exception {
+        properties.setEnabled(false);
+        assertNotEquals(true, requestAdvice.supports(securedParam(), String.class,
+                MappingJackson2HttpMessageConverter.class));
+        assertTrue(!ApiCryptoContext.isActive());
     }
 
     /** 请求解密：密文信封还原成明文 body，对称 key 存入上下文；并写入明文快照。 */

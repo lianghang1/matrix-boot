@@ -2,16 +2,15 @@ package com.sfi.matrix.boot.web.apicrypto.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.boot.web.apicrypto.ApiCryptoProperties;
-import com.sfi.matrix.boot.web.apicrypto.advice.ApiCryptoRequestBodyAdvice;
 import com.sfi.matrix.boot.web.apicrypto.filter.ApiCryptoCleanupFilter;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoModeResolver;
 import com.sfi.matrix.boot.web.apicrypto.support.ApiCryptoNonceStore;
+import com.sfi.matrix.boot.web.response.ApiRequestAdvice;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -21,18 +20,19 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 /**
  * 接口传输加解密的 MVC 层装配：判定器、请求侧 Advice、清理 Filter、nonce 去重。
  *
- * <p>仅在 {@code matrix-boot.api-crypto.enabled=true} 时生效。请求体解密挂在
- * {@code RequestBodyAdvice}（Spring MVC 已解析好方法注解，零偏差），判定命中时打标；
- * 响应体加密由 {@code ApiResponseAdvice} 依据标记执行，随响应包装一并装配。
- * CleanupFilter 只做 ThreadLocal 兜底清理。算法能力来自 CryptoUtils 静态工具。</p>
+ * <p>Bean 无条件装配，加解密开关 {@code matrix-boot.api-crypto.enabled} 由
+ * {@link ApiRequestAdvice#supports} 内部判断——关闭时 Advice 不介入任何请求，
+ * 但 Bean 依然存在，开关不影响容器启动。请求体解密挂在 {@code RequestBodyAdvice}
+ * （Spring MVC 已解析好方法注解，零偏差），判定命中时打标；响应体加密由
+ * {@code ApiResponseAdvice} 依据标记执行，随响应包装一并装配。CleanupFilter 只做
+ * ThreadLocal 兜底清理。算法能力来自 CryptoUtils 静态工具。</p>
  *
- * <p>结构对齐主流开源项目与本框架 ce446d0 之前的历史实现——不在 Filter 阶段反射
- * 解析 HandlerMethod（该做法在 Spring 5.3+ PathPatternParser 下会抛异常导致注解模式失效）。</p>
+ * <p>注解判定留在 MVC 层：不在 Filter 阶段反射解析 HandlerMethod（该做法在
+ * Spring 5.3+ PathPatternParser 下会抛异常导致注解模式失效）。</p>
  *
  * @author lianghang
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "matrix-boot.api-crypto", name = "enabled", havingValue = "true")
 @EnableConfigurationProperties(ApiCryptoProperties.class)
 public class ApiCryptoAutoConfiguration {
 
@@ -54,11 +54,11 @@ public class ApiCryptoAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ApiCryptoRequestBodyAdvice apiCryptoRequestBodyAdvice(
+    public ApiRequestAdvice apiRequestAdvice(
             ApiCryptoModeResolver resolver, ObjectMapper objectMapper,
             ApiCryptoProperties properties,
             ObjectProvider<ApiCryptoNonceStore> nonceStore) {
-        return new ApiCryptoRequestBodyAdvice(resolver, objectMapper, properties, nonceStore);
+        return new ApiRequestAdvice(resolver, objectMapper, properties, nonceStore);
     }
 
     /** 兜底清理 ThreadLocal key 与加密标记：最高优先级进入、最后退出，保证任何路径都清理。 */
