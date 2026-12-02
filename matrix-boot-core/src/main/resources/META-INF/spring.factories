@@ -1,0 +1,3 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+  com.sfi.matrix.boot.core.config.ConfigDecryptEnvironmentPostProcessor,\
+  com.sfi.matrix.boot.core.config.ProductionSecretGuardEnvironmentPostProcessor
