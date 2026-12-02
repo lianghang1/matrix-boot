@@ -18,13 +18,13 @@ public final class AccessLogAttributes {
     public static final String SYSTEM_EXCEPTION = "matrix.accesslog.exception";
 
     /**
-     * 解密后的明文请求体，值为 byte[]。ApiCryptoFilter 解密成功后写入；
+     * 解密后的明文请求体，值为 byte[]。ApiRequestAdvice 解密成功后写入；
      * 访问日志 Filter 优先读它，读不到再读自身 wrapper 缓存（未加密请求）。
      */
     public static final String PLAIN_REQUEST_BODY = "matrix.accesslog.plainRequestBody";
 
     /**
-     * 加密前的明文响应体，值为 String。ApiCryptoFilter 加密前写入；
+     * 加密前的明文响应体，值为 String。ApiResponseAdvice 加密前写入；
      * 访问日志 Filter 优先读它，读不到再读自身 wrapper 缓存（未加密响应）。
      */
     public static final String PLAIN_RESPONSE_BODY = "matrix.accesslog.plainResponseBody";

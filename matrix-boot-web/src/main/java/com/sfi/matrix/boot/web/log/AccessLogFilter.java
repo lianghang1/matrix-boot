@@ -296,7 +296,7 @@ public class AccessLogFilter extends OncePerRequestFilter {
         }
         StringWriter writer = new StringWriter();
         throwable.printStackTrace(new PrintWriter(writer));
-        return AccessLogSanitizer.truncate(writer.toString(), STACK_TRACE_LIMIT).getValue();
+        return AccessLogSanitizer.sanitizeText(writer.toString(), STACK_TRACE_LIMIT).getValue();
     }
 
     /**

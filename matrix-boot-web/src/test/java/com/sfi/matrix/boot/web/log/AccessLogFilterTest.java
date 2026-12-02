@@ -162,6 +162,34 @@ class AccessLogFilterTest {
     }
 
     @Test
+    void errorStackIsSanitized() throws Exception {
+        // 异常堆栈里带 Bearer token，必须脱敏后才落库（与 errorMsg 一致）
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/user/save");
+        request.setContentType("application/json");
+        request.setContent("{}".getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        RuntimeException boom = new RuntimeException("auth failed, Bearer abc123xyz");
+        request.setAttribute(AccessLogAttributes.SYSTEM_EXCEPTION, boom);
+        FilterChain chain = new FilterChain() {
+            public void doFilter(ServletRequest req, ServletResponse resp) {
+                try {
+                    resp.setContentType("application/json");
+                    resp.getWriter().write("{\"code\":500,\"message\":\"系统错误\",\"data\":null}");
+                    resp.getWriter().flush();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+        filter.doFilter(request, response, chain);
+
+        AccessLogRecord record = recorder.records.get(0);
+        assertNotNull(record.getErrorStack());
+        assertFalse(record.getErrorStack().contains("abc123xyz"), "堆栈中的 Bearer token 必须脱敏");
+        assertTrue(record.getErrorStack().contains("Bearer ***"), "堆栈中的敏感串应替换为 ***");
+    }
+
+    @Test
     void longBodyIsTruncated() throws Exception {
         StringBuilder sb = new StringBuilder("{\"data\":\"");
         for (int i = 0; i < 100000; i++) {
