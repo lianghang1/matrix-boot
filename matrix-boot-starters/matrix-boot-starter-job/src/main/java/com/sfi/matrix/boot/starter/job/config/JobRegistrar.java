@@ -144,8 +144,17 @@ public class JobRegistrar implements SmartInitializingSingleton {
         return list;
     }
 
-    /** 解析任务参数：matrix-boot.job.jobs.<jobKey>.params（未配置返回空 Map） */
+    /**
+     * 解析任务参数：外部配置（{@link JobConfigProvider#findParams}，如 sys_job 表）优先，
+     * 未配置或未实现时回退环境配置 matrix-boot.job.jobs.&lt;jobKey&gt;.params。
+     */
     private Map<String, String> resolveParams(String jobKey) {
+        Optional<Map<String, String>> external = configProvider == null
+                ? Optional.empty()
+                : configProvider.findParams(jobKey);
+        if (external.isPresent()) {
+            return external.get();
+        }
         return Binder.get(environment)
                 .bind("matrix-boot.job.jobs." + jobKey + ".params", Bindable.mapOf(String.class, String.class))
                 .orElse(java.util.Collections.emptyMap());

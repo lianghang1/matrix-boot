@@ -1,5 +1,6 @@
 package com.sfi.matrix.boot.starter.job;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -23,6 +24,19 @@ public interface JobConfigProvider {
      * @return 覆盖配置；无配置返回 empty（用代码默认值）
      */
     Optional<JobOverride> find(String jobKey);
+
+    /**
+     * 查询某任务的外部参数（可选扩展，SPI default 方法向后兼容）。
+     *
+     * <p>引入方（如落 sys_job 表）实现后，运行时参数由表配置驱动；未实现时返回 empty，
+     * JobRegistrar 自动回退代码/环境配置（{@code matrix-boot.job.jobs.<jobKey>.params}）。</p>
+     *
+     * @param jobKey 任务标识
+     * @return 参数 Map；无配置返回 empty（用环境配置默认值）
+     */
+    default Optional<Map<String, String>> findParams(String jobKey) {
+        return Optional.empty();
+    }
 
     /** 外部配置值对象：cron 与启停开关 */
     class JobOverride {
